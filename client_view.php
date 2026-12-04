@@ -47,10 +47,9 @@ require __DIR__ . '/includes/header.php';
       <div class="table-responsive"><table class="table table-clean align-middle">
         <thead><tr><th>#</th><th>Type</th><th>Date</th><th>Role</th><th>Docs</th><th>Status</th></tr></thead><tbody>
         <?php foreach ($requests as $r): ?>
-          <tr><td><?= (int)$r['request_id'] ?></td><td><?= e($r['type_name']) ?></td><td><?= e(fmt_date($r['request_date'])) ?></td>
+          <tr><td><a class="text-decoration-none fw-semibold" href="<?= e(url('request_view.php?id=' . (int)$r['request_id'])) ?>">#<?= (int)$r['request_id'] ?></a></td><td><?= e($r['type_name']) ?></td><td><?= e(fmt_date($r['request_date'])) ?></td>
               <td><?= e($r['party_role'] ?? '—') ?></td><td><?= (int)$r['document_count'] ?></td><td><?= request_status_badge($r['request_status']) ?></td></tr>
         <?php endforeach; ?></tbody></table></div>
-      <div class="p-3 border-top small text-muted">Request details open in the Requests module (coming next).</div>
       <?php endif; ?>
     </div>
   </div>

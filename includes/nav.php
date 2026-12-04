@@ -8,7 +8,7 @@ function nav_items(): array
     return [
         ['key' => 'dashboard', 'label' => 'Dashboard',        'icon' => 'bi-grid-1x2',     'file' => 'dashboard.php',   'built' => true,  'module' => 1, 'roles' => [ROLE_STAFF, ROLE_ATTORNEY], 'section' => 'WORKSPACE'],
         ['key' => 'clients',   'label' => 'Clients',          'icon' => 'bi-people',       'file' => 'clients.php',   'built' => true, 'module' => 2, 'roles' => [ROLE_STAFF, ROLE_ATTORNEY], 'section' => 'WORKSPACE'],
-        ['key' => 'requests',  'label' => 'Requests',         'icon' => 'bi-folder2-open', 'file' => 'coming_soon.php?m=requests',  'built' => false, 'module' => 3, 'roles' => [ROLE_STAFF, ROLE_ATTORNEY], 'section' => 'WORKSPACE'],
+        ['key' => 'requests',  'label' => 'Requests',         'icon' => 'bi-folder2-open', 'file' => 'requests.php',  'built' => true, 'module' => 3, 'roles' => [ROLE_STAFF, ROLE_ATTORNEY], 'section' => 'WORKSPACE'],
         ['key' => 'documents', 'label' => 'Documents',        'icon' => 'bi-file-earmark-text', 'file' => 'coming_soon.php?m=documents', 'built' => false, 'module' => 4, 'roles' => [ROLE_STAFF, ROLE_ATTORNEY], 'section' => 'WORKSPACE'],
         ['key' => 'archive',   'label' => 'Scans & archive',  'icon' => 'bi-archive',      'file' => 'coming_soon.php?m=archive',   'built' => false, 'module' => 7, 'roles' => [ROLE_STAFF, ROLE_ATTORNEY], 'section' => 'WORKSPACE'],
         ['key' => 'templates', 'label' => 'Templates',        'icon' => 'bi-files',        'file' => 'coming_soon.php?m=templates', 'built' => false, 'module' => 8, 'roles' => [ROLE_ATTORNEY], 'section' => 'ADMINISTRATION'],

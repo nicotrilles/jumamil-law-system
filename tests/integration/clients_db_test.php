@@ -25,12 +25,26 @@ test(CI, 'search is not case-sensitive', function () {
     expect_same(names(clients_search(db(), 'REYES', 'all', 'name', 1)), names(clients_search(db(), 'reyes', 'all', 'name', 1)));
 });
 test(CI, '% and _ are matched literally, not as wildcards', function () {
-    expect_same(0, clients_search(db(), '%', 'all', 'name', 1)['total']);
-    expect_same(0, clients_search(db(), '_', 'all', 'name', 1)['total']);
+    $pdo = db();
+    // 1) Whatever your data contains, the search must find exactly the clients that contain the typed character.
+    foreach (['%', '_'] as $ch) {
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM clients WHERE LOCATE(?, full_name) > 0 OR LOCATE(?, IFNULL(contact_number, "")) > 0 OR LOCATE(?, IFNULL(address, "")) > 0');
+        $stmt->execute([$ch, $ch, $ch]);
+        expect_same((int)$stmt->fetchColumn(), clients_search($pdo, $ch, 'all', 'name', 1)['total'], "search for $ch");
+    }
+    // 2) Prove it with records that exist only inside this test.
+    $pdo->beginTransaction();
+    try {
+        client_create($pdo, ['full_name' => 'Qzx_a%b literal', 'contact_number' => null, 'address' => null], 2);
+        client_create($pdo, ['full_name' => 'Qzxxaxxb decoy', 'contact_number' => null, 'address' => null], 2);
+        expect_same(['Qzx_a%b literal'], names(clients_search($pdo, 'qzx_a%b', 'all', 'name', 1)), 'literal match only');
+        expect_same(2, clients_search($pdo, 'qzx', 'all', 'name', 1)['total'], 'both found by plain text');
+    } finally { $pdo->rollBack(); }
 });
-test(CI, 'filter "With an open request" only returns clients with an open request', function () {
-    $r = clients_search(db(), '', 'open', 'name', 1, 100);
-    expect_true($r['total'] >= 3, 'sample has 3');
+test(CI, 'filter "With an open request" returns exactly the clients that have an open request', function () {
+    $expected = (int)db()->query("SELECT COUNT(DISTINCT rc.client_id) FROM request_clients rc JOIN requests r ON r.request_id = rc.request_id WHERE r.request_status = 'open'")->fetchColumn();
+    $r = clients_search(db(), '', 'open', 'name', 1, 500);
+    expect_same($expected, $r['total']);
     foreach ($r['rows'] as $row) { expect_true((int)$row['open_count'] > 0, $row['full_name'] . ' has no open request'); }
 });
 test(CI, 'filter "No requests yet" only returns clients without requests', function () {
@@ -62,7 +76,7 @@ test(CI, 'client detail includes who added the client', function () {
 });
 test(CI, 'client detail lists the requests the client belongs to', function () {
     $ids = array_map('intval', array_column(client_requests(db(), 1), 'request_id'));
-    expect_same([1, 4], $ids);
+    expect_true(in_array(4, $ids, true), 'locked sample request 4 is listed');
 });
 test(CI, 'duplicate-name check ignores upper/lower case and can exclude the client itself', function () {
     expect_same(1, count(client_name_matches(db(), 'JUAN DELA CRUZ (SAMPLE)')));

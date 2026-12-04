@@ -17,7 +17,7 @@ if (!$lockedToPasswordChange) {
 header('X-Frame-Options: SAMEORIGIN');
 header('X-Content-Type-Options: nosniff');
 $sections = [];
-foreach (nav_items_for($user['role_name']) as $item) { $sections[$item['section']][] = $item; }
+foreach (nav_items_for($user['role_name']) as $navEntry) { $sections[$navEntry['section']][] = $navEntry; }
 ?><!doctype html>
 <html lang="en">
 <head>
@@ -37,14 +37,14 @@ foreach (nav_items_for($user['role_name']) as $item) { $sections[$item['section'
     </a>
     <?php if (!$lockedToPasswordChange): ?>
       <nav aria-label="Main menu">
-        <?php foreach ($sections as $label => $items): ?>
-          <div class="nav-label"><?= e($label) ?></div>
-          <?php foreach ($items as $item): ?>
-            <a class="nav-item<?= ($activeNav ?? '') === $item['key'] ? ' active' : '' ?>" href="<?= e(url($item['file'])) ?>">
-              <i class="bi <?= e($item['icon']) ?>"></i>
-              <span><?= e($item['label']) ?></span>
-              <?php if ($item['key'] === 'requests'): ?><span class="nav-count" title="Open requests"><?= $openCount ?></span>
-              <?php elseif (!$item['built']): ?><span class="nav-soon">Soon</span><?php endif; ?>
+        <?php foreach ($sections as $navLabel => $navGroup): ?>
+          <div class="nav-label"><?= e($navLabel) ?></div>
+          <?php foreach ($navGroup as $navItem): ?>
+            <a class="nav-item<?= ($activeNav ?? '') === $navItem['key'] ? ' active' : '' ?>" href="<?= e(url($navItem['file'])) ?>">
+              <i class="bi <?= e($navItem['icon']) ?>"></i>
+              <span><?= e($navItem['label']) ?></span>
+              <?php if ($navItem['key'] === 'requests'): ?><span class="nav-count" title="Open requests"><?= $openCount ?></span>
+              <?php elseif (!$navItem['built']): ?><span class="nav-soon">Soon</span><?php endif; ?>
             </a>
           <?php endforeach; ?>
         <?php endforeach; ?>
@@ -68,9 +68,9 @@ foreach (nav_items_for($user['role_name']) as $item) { $sections[$item['section'
       </div>
     </header>
     <main class="page">
-      <?php foreach (take_flashes() as $f): ?>
-        <div class="alert alert-<?= e($f['type']) ?> alert-dismissible fade show" role="alert">
-          <?= e($f['message']) ?>
+      <?php foreach (take_flashes() as $flashItem): ?>
+        <div class="alert alert-<?= e($flashItem['type']) ?> alert-dismissible fade show" role="alert">
+          <?= e($flashItem['message']) ?>
           <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
       <?php endforeach; ?>

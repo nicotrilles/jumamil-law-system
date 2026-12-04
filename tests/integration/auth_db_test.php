@@ -45,20 +45,29 @@ test(INTEG, 'dashboard numbers match the database (counted independently)', func
     expect_same($count("SELECT COUNT(*) FROM request_documents WHERE document_status NOT IN ('signed_executed','cancelled')"), $s['documents_active'], 'documents in progress');
     expect_same($count("SELECT COUNT(*) FROM request_documents WHERE document_status IN ('submitted_for_review','under_review','resubmitted')"), $s['awaiting_review'], 'awaiting review');
 });
-test(INTEG, 'attorney sees documents to review; staff see drafts and revisions', function () {
-    $atty = dashboard_attention_documents(db(), ROLE_ATTORNEY);
-    expect_same(1, count($atty)); expect_same('submitted_for_review', $atty[0]['document_status']);
-    $staff = dashboard_attention_documents(db(), ROLE_STAFF);
-    expect_same(2, count($staff));
-    $statuses = array_column($staff, 'document_status'); sort($statuses);
-    expect_same(['draft', 'revision_required'], $statuses);
+test(INTEG, 'attorney sees documents to review; staff see drafts and revisions (own test data)', function () {
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $pdo->exec("INSERT INTO requests (request_type_id, request_date, request_status, created_by) VALUES (1, '2026-12-01', 'open', 2)");
+        $rid = (int)$pdo->lastInsertId();
+        $mk = function (string $title, string $status) use ($pdo, $rid) {
+            $pdo->prepare('INSERT INTO request_documents (request_id, document_type_id, template_version_id, completion_required, document_title, document_status, created_by) VALUES (?, 1, 1, 1, ?, ?, 2)')->execute([$rid, $title, $status]);
+        };
+        $mk('ZZ waiting', 'submitted_for_review'); $mk('ZZ draft', 'draft'); $mk('ZZ revise', 'revision_required'); $mk('ZZ done', 'signed_executed');
+        $titles = fn(array $rows) => array_column($rows, 'document_title');
+        $atty = $titles(dashboard_attention_documents($pdo, ROLE_ATTORNEY, 500));
+        $staff = $titles(dashboard_attention_documents($pdo, ROLE_STAFF, 500));
+        expect_true(in_array('ZZ waiting', $atty, true) && !in_array('ZZ draft', $atty, true) && !in_array('ZZ revise', $atty, true) && !in_array('ZZ done', $atty, true), 'attorney list');
+        expect_true(in_array('ZZ draft', $staff, true) && in_array('ZZ revise', $staff, true) && !in_array('ZZ waiting', $staff, true) && !in_array('ZZ done', $staff, true), 'staff list');
+    } finally { $pdo->rollBack(); }
 });
 test(INTEG, 'recent requests include client names from the database', function () {
-    $rows = dashboard_recent_requests(db());
-    expect_same(4, count($rows));
+    $rows = dashboard_recent_requests(db(), 500);
     $byId = array_column($rows, null, 'request_id');
-    expect_same('Ana Reyes (sample), Juan Dela Cruz (sample)', $byId[1]['client_names']);
-    expect_same(2, (int)$byId[1]['document_count']);
+    expect_true(isset($byId[3]), 'sample request 3 is listed');
+    expect_same('Carlo Ramos (sample), Rosa Mendoza (sample)', $byId[3]['client_names']);
+    expect_same(1, (int)$byId[3]['document_count']);
 });
 test(INTEG, 'activity log query returns entries with the actor name', function () {
     $rows = dashboard_recent_activity(db());

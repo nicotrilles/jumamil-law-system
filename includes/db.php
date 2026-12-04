@@ -30,3 +30,23 @@ function db(): PDO
     }
     return $pdo;
 }
+
+/**
+ * Run $fn as one all-or-nothing database transaction.
+ * If a transaction is already open (for example in a test), $fn simply runs inside it.
+ */
+function in_transaction(PDO $pdo, callable $fn): mixed
+{
+    if ($pdo->inTransaction()) {
+        return $fn();
+    }
+    $pdo->beginTransaction();
+    try {
+        $result = $fn();
+        $pdo->commit();
+        return $result;
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) { $pdo->rollBack(); }
+        throw $e;
+    }
+}

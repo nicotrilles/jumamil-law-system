@@ -2,6 +2,9 @@
 /** Small shared helper functions used by every page. */
 require_once __DIR__ . '/../config/config.php';
 
+/** A business rule was broken. The message is safe to show to the user. */
+class RuleViolation extends RuntimeException {}
+
 /** Escape text for safe display in HTML. Use e() around EVERY value printed from the database or a form. */
 function e(mixed $value): string
 {

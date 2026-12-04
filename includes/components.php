@@ -58,3 +58,32 @@ function render_not_found(string $what, string $backPath, string $backLabel, str
     require __DIR__ . '/footer.php';
     exit;
 }
+
+/**
+ * Client picker: type to search real clients, click to choose. Works with assets/js/client-picker.js.
+ * mode 'multi'  = intake form (several clients, each with a role)   -> fields client_id[] and party_role[]
+ * mode 'single' = add one client to an existing request             -> fields client_id and party_role
+ * $selected = list of ['client_id','full_name','contact_number','party_role'] to show already chosen.
+ */
+function render_client_picker(string $mode, array $selected = [], array $errors = []): string
+{
+    $multi = $mode === 'multi';
+    $idName = $multi ? 'client_id[]' : 'client_id';
+    $roleName = $multi ? 'party_role[]' : 'party_role';
+    $rows = '';
+    foreach ($selected as $s) {
+        $rows .= '<div class="picker-row d-flex align-items-center gap-2 border rounded p-2 mb-2" data-id="' . (int)$s['client_id'] . '">'
+              . '<input type="hidden" name="' . $idName . '" value="' . (int)$s['client_id'] . '">'
+              . '<div class="flex-grow-1"><strong>' . e($s['full_name']) . '</strong>'
+              . ($s['contact_number'] ? ' <small class="text-muted">' . e($s['contact_number']) . '</small>' : '') . '</div>'
+              . '<input class="form-control form-control-sm" style="max-width:190px" name="' . $roleName . '" value="' . e($s['party_role'] ?? '') . '" maxlength="' . PARTY_ROLE_MAX . '" placeholder="Role (optional)" aria-label="Role of ' . e($s['full_name']) . '">'
+              . '<button type="button" class="btn btn-sm btn-outline-danger picker-remove">Remove</button></div>';
+    }
+    return '<div class="client-picker" data-mode="' . e($mode) . '" data-api="' . e(url('api_clients.php')) . '">'
+         . '<div class="picker-selected">' . $rows . '</div>'
+         . '<div class="position-relative"><input type="search" class="form-control picker-search' . (isset($errors['parties']) ? ' is-invalid' : '') . '" placeholder="Search clients by name or phone number…" autocomplete="off" aria-label="Search clients">'
+         . '<div class="list-group picker-results position-absolute w-100 shadow-sm" style="z-index:30;max-height:260px;overflow:auto" hidden></div></div>'
+         . field_error($errors, 'parties')
+         . '<div class="form-text">Client not listed? <a href="' . e(url('client_form.php')) . '" target="_blank" rel="noopener">Add a new client</a> (opens in a new tab), then search again.</div>'
+         . '</div>';
+}

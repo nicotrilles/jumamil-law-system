@@ -20,9 +20,9 @@ require __DIR__ . '/includes/header.php';
 </div>
 
 <div class="row g-3 mb-4">
-  <div class="col-6 col-xl-3"><div class="stat-card">
+  <div class="col-6 col-xl-3"><a class="stat-card d-block text-decoration-none" href="<?= e(url('requests.php')) ?>">
     <div class="stat-label">Open requests <span class="stat-icon blue"><i class="bi bi-folder2-open"></i></span></div>
-    <span class="stat-value"><?= $stats['open_requests'] ?></span><span class="stat-note"><?= $stats['completed_requests'] ?> completed</span></div></div>
+    <span class="stat-value"><?= $stats['open_requests'] ?></span><span class="stat-note"><?= $stats['completed_requests'] ?> completed · open the list</span></a></div>
   <div class="col-6 col-xl-3"><div class="stat-card">
     <div class="stat-label">Documents in progress <span class="stat-icon violet"><i class="bi bi-file-earmark-text"></i></span></div>
     <span class="stat-value"><?= $stats['documents_active'] ?></span><span class="stat-note"><?= $stats['drafts'] ?> drafts</span></div></div>
@@ -45,7 +45,7 @@ require __DIR__ . '/includes/header.php';
         <thead><tr><th>#</th><th>Type</th><th>Client(s)</th><th>Date</th><th>Docs</th><th>Status</th></tr></thead>
         <tbody>
         <?php foreach ($recent as $r): ?>
-          <tr><td><?= (int)$r['request_id'] ?></td><td><?= e($r['request_type']) ?></td>
+          <tr><td><a class="text-decoration-none fw-semibold" href="<?= e(url('request_view.php?id=' . (int)$r['request_id'])) ?>">#<?= (int)$r['request_id'] ?></a></td><td><?= e($r['request_type']) ?></td>
               <td><?= e($r['client_names'] ?? '—') ?></td><td><?= e(fmt_date($r['request_date'])) ?></td>
               <td><?= (int)$r['document_count'] ?></td><td><?= request_status_badge($r['request_status']) ?></td></tr>
         <?php endforeach; ?>
