@@ -1,0 +1,141 @@
+<?php
+/** Small shared helper functions used by every page. */
+require_once __DIR__ . '/../config/config.php';
+
+/** Escape text for safe display in HTML. Use e() around EVERY value printed from the database or a form. */
+function e(mixed $value): string
+{
+    return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/** Build a link inside this project, e.g. url('dashboard.php'). */
+function url(string $path = ''): string
+{
+    return BASE_URL . '/' . ltrim($path, '/');
+}
+
+function redirect(string $path): never
+{
+    header('Location: ' . url($path));
+    exit;
+}
+
+/** Convert a UTC database time to Philippine time for display. */
+function fmt_dt(?string $utc, string $format = 'M j, Y g:i A'): string
+{
+    if ($utc === null || $utc === '') {
+        return '—';
+    }
+    $dt = new DateTimeImmutable($utc, new DateTimeZone('UTC'));
+    return $dt->setTimezone(new DateTimeZone(APP_TIMEZONE))->format($format);
+}
+
+function fmt_date(?string $date): string
+{
+    if ($date === null || $date === '') {
+        return '—';
+    }
+    return (new DateTimeImmutable($date))->format('M j, Y');
+}
+
+// ---------- One-time messages (shown once after a redirect) ----------
+function flash(string $type, string $message): void
+{
+    $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
+}
+
+function take_flashes(): array
+{
+    $items = $_SESSION['flash'] ?? [];
+    unset($_SESSION['flash']);
+    return $items;
+}
+
+// ---------- CSRF protection (stops other websites from submitting our forms) ----------
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">';
+}
+
+function csrf_valid(?string $submitted): bool
+{
+    return is_string($submitted) && $submitted !== '' && isset($_SESSION['csrf'])
+        && hash_equals($_SESSION['csrf'], $submitted);
+}
+
+/** Call at the top of any page that processes a POST form. */
+function require_csrf(): void
+{
+    if (!csrf_valid($_POST['csrf'] ?? null)) {
+        http_response_code(419);
+        echo '<!doctype html><meta charset="utf-8"><title>Session expired</title>'
+           . '<body style="font-family:Segoe UI,Arial,sans-serif;max-width:560px;margin:60px auto">'
+           . '<h2>This form expired</h2><p>Please go back, reload the page and try again.</p>'
+           . '<p><a href="' . e(url('index.php')) . '">Return to the system</a></p></body>';
+        exit;
+    }
+}
+
+// ---------- Password rule (PROVISIONAL: the real policy is still an open owner decision) ----------
+/** Returns a list of problems. An empty list means the password is acceptable. */
+function password_problems(string $password, string $username = ''): array
+{
+    $problems = [];
+    if (mb_strlen($password) < 8) {
+        $problems[] = 'Use at least 8 characters.';
+    }
+    if (strlen($password) > 72) {
+        $problems[] = 'Use at most 72 characters.';
+    }
+    if ($username !== '' && strcasecmp($password, $username) === 0) {
+        $problems[] = 'The password must not be the same as the username.';
+    }
+    return $problems;
+}
+
+// ---------- Status labels ----------
+const DOCUMENT_STATUS_LABELS = [
+    'draft'                       => ['Draft', 'secondary'],
+    'submitted_for_review'        => ['Submitted for review', 'info'],
+    'under_review'                => ['Under review', 'info'],
+    'revision_required'           => ['Revision required', 'warning'],
+    'resubmitted'                 => ['Resubmitted', 'info'],
+    'approved_for_printing'       => ['Approved for printing', 'success'],
+    'awaiting_wet_ink_signature'  => ['Awaiting wet-ink signature', 'primary'],
+    'signed_executed'             => ['Signed (executed)', 'success'],
+    'cancelled'                   => ['Cancelled', 'dark'],
+];
+const REQUEST_STATUS_LABELS = [
+    'open'      => ['Open', 'primary'],
+    'completed' => ['Completed', 'success'],
+    'cancelled' => ['Cancelled', 'dark'],
+];
+
+function status_badge(string $status, array $labels): string
+{
+    [$text, $color] = $labels[$status] ?? [$status, 'secondary'];
+    return '<span class="badge status-badge text-bg-' . e($color) . '">' . e($text) . '</span>';
+}
+function document_status_badge(string $status): string { return status_badge($status, DOCUMENT_STATUS_LABELS); }
+function request_status_badge(string $status): string  { return status_badge($status, REQUEST_STATUS_LABELS); }
+
+/** Initials for the avatar circle, e.g. "Dev Attorney" -> "DA". */
+function initials(string $name): string
+{
+    $out = '';
+    foreach (preg_split('/\s+/', trim($name)) as $part) {
+        if ($part !== '' && preg_match('/\p{L}/u', $part)) {
+            $out .= mb_strtoupper(mb_substr($part, 0, 1));
+        }
+        if (mb_strlen($out) >= 2) { break; }
+    }
+    return $out !== '' ? $out : '?';
+}
