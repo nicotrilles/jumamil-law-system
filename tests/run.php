@@ -8,6 +8,7 @@ require_once __DIR__ . '/../includes/nav.php';
 require_once __DIR__ . '/../includes/dashboard_data.php';
 require_once __DIR__ . '/../includes/clients_data.php';
 require_once __DIR__ . '/../includes/requests_data.php';
+require_once __DIR__ . '/../includes/documents_data.php';
 require_once __DIR__ . '/../includes/components.php';
 require_once __DIR__ . '/framework.php';
 

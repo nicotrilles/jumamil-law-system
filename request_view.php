@@ -82,18 +82,21 @@ require __DIR__ . '/includes/header.php';
     </div>
 
     <div class="panel">
-      <div class="panel-head"><h2>Documents</h2><small><?= count($documents) ?> in this request</small></div>
+      <div class="panel-head"><h2>Documents</h2>
+        <span class="d-flex align-items-center gap-3"><small><?= count($documents) ?> in this request</small>
+        <?php if ($isOpen): ?><a class="btn btn-sm btn-teal" href="<?= e(url('document_form.php?request_id=' . $id)) ?>"><i class="bi bi-plus-lg"></i> Add document</a><?php endif; ?></span></div>
       <?php if (!$documents): ?>
-        <div class="panel-empty">No documents yet. A request can start without documents.</div>
+        <div class="panel-empty">No documents yet. A request can start without documents<?= $isOpen ? '; use “Add document” when you are ready' : '' ?>.</div>
       <?php else: ?>
       <div class="table-responsive"><table class="table table-clean align-middle">
         <thead><tr><th>#</th><th>Title</th><th>Type</th><th>Required</th><th>Status</th></tr></thead><tbody>
         <?php foreach ($documents as $d): ?>
-          <tr><td><?= (int)$d['request_document_id'] ?></td><td><?= e($d['document_title']) ?></td><td><?= e($d['type_name']) ?></td>
+          <tr><td><?= (int)$d['request_document_id'] ?></td>
+              <td><a class="fw-semibold text-decoration-none" href="<?= e(url('document_view.php?id=' . (int)$d['request_document_id'])) ?>"><?= e($d['document_title']) ?></a></td>
+              <td><?= e($d['type_name']) ?></td>
               <td><?= (int)$d['completion_required'] === 1 ? 'Yes' : 'No' ?></td><td><?= document_status_badge($d['document_status']) ?></td></tr>
         <?php endforeach; ?></tbody></table></div>
       <?php endif; ?>
-      <div class="p-3 border-top small text-muted"><i class="bi bi-hammer"></i> <strong>Placeholder:</strong> adding and working on documents arrives in Module 4. This list is read from the database but cannot be changed here yet.</div>
     </div>
   </div>
 

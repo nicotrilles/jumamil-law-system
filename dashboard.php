@@ -62,7 +62,7 @@ require __DIR__ . '/includes/header.php';
       <ul class="list-group list-group-flush">
         <?php foreach ($attention as $d): ?>
           <li class="list-group-item px-3 py-3">
-            <div class="d-flex justify-content-between gap-2"><strong><?= e($d['document_title']) ?></strong><?= document_status_badge($d['document_status']) ?></div>
+            <div class="d-flex justify-content-between gap-2"><a class="fw-semibold text-decoration-none" href="<?= e(url('document_view.php?id=' . (int)$d['request_document_id'])) ?>"><?= e($d['document_title']) ?></a><?= document_status_badge($d['document_status']) ?></div>
             <small class="text-muted"><?= e($d['type_name']) ?> · Request #<?= (int)$d['request_id'] ?> · updated <?= e(fmt_dt($d['updated_at'])) ?></small>
           </li>
         <?php endforeach; ?>
