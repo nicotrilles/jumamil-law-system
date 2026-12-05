@@ -65,13 +65,13 @@ test(CU, 'pagination: nothing is drawn for a single page', function () {
 });
 test(CU, 'pagination: current page is highlighted and Previous is disabled on page 1', function () {
     $h = render_pagination(1, 5, 'clients.php', ['q' => 'juan']);
-    expect_true(str_contains($h, 'page-item active'));
-    expect_true(str_contains($h, 'page-item disabled'));
+    expect_true(str_contains($h, 'pagination__item is-active'));
+    expect_true(str_contains($h, 'pagination__item is-disabled'));
     expect_true(str_contains($h, 'q=juan'), 'search is kept in the links');
     expect_true(str_contains($h, 'page=2'));
 });
 test(CU, 'pagination: Next is disabled on the last page', function () {
     $h = render_pagination(5, 5, 'clients.php');
-    expect_true(str_contains($h, '<span class="page-link">Next</span>'));
+    expect_true(str_contains($h, '<span class="pagination__link">Next</span>'));
     expect_true(str_contains($h, 'page=4'));
 });

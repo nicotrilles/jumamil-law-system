@@ -1,0 +1,13 @@
+/* Panels (white cards). .panel > .panel__head, .panel__body, .panel__foot, .panel__empty */
+.panel { border: 1px solid #e8edf0; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.panel__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.panel__head h2 { color: #20394c; font: 600 16px var(--font-heading); }
+.panel__head small { color: var(--muted); }
+.panel__body { padding: 18px; }
+.panel__foot { padding: 12px 18px; border-top: 1px solid var(--line); }
+.panel__empty { padding: 22px 18px; color: var(--muted); }
+.panel--pad { padding: 24px; }
+.notice { display: flex; gap: 12px; align-items: flex-start; padding: 18px; border: 1px dashed #c9d6dc; border-radius: var(--radius); background: #f9fcfd; color: #4d6270; }
+.notice .icon { width: 22px; height: 22px; color: #6a97a0; flex: none; }
+.placeholder-tag { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.placeholder-tag .icon { width: 14px; height: 14px; }

@@ -1,0 +1,6 @@
+/* Page numbers. Built by render_pagination() in includes/components.php. */
+.pagination { display: flex; flex-wrap: wrap; gap: 4px; }
+.pagination__link { display: block; min-width: 32px; padding: 5px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink-soft); font-size: 12px; text-align: center; }
+a.pagination__link:hover { background: #f1f5f7; text-decoration: none; }
+.pagination__item.is-active .pagination__link { color: #fff; background: var(--teal); border-color: var(--teal); }
+.pagination__item.is-disabled .pagination__link { color: #a7b3bc; background: #f6f8f9; }

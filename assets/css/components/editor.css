@@ -1,0 +1,13 @@
+/* Document editor and the "paper" that shows document text. Script: assets/js/editor.js */
+.paper { max-width: 820px; margin: 0 auto; padding: 40px 48px; border: 1px solid #e3e8ec; border-radius: 4px; background: #fff; box-shadow: var(--shadow);
+         font: 15px/1.7 var(--font-heading); color: #1c2b36; overflow-wrap: anywhere; }
+.paper h1, .paper h2, .paper h3, .paper h4 { margin: 1em 0 .5em; font-family: var(--font-heading); color: #14283a; }
+.paper p { margin: 0 0 .9em; } .paper ul, .paper ol { margin: 0 0 .9em; padding-left: 1.6em; list-style: revert; }
+.paper table { width: 100%; border-collapse: collapse; } .paper td, .paper th { padding: 6px 8px; border: 1px solid var(--line-strong); }
+.paper--edit { min-height: 420px; outline: none; }
+.paper--edit:focus { border-color: var(--teal); box-shadow: var(--focus-ring); }
+.editor__toolbar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: #fbfcfd; border-radius: var(--radius) var(--radius) 0 0; }
+.editor__btn { min-width: 32px; padding: 4px 9px; border: 1px solid transparent; border-radius: var(--radius-sm); background: #f0f3f5; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.editor__btn:hover { background: #e2e8ec; }
+.editor__sep { width: 1px; height: 20px; margin: 0 6px; background: var(--line); }
+@media (max-width: 600px) { .paper { padding: 22px 18px; } }

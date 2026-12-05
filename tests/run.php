@@ -5,11 +5,12 @@
  */
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/nav.php';
-require_once __DIR__ . '/../includes/dashboard_data.php';
-require_once __DIR__ . '/../includes/clients_data.php';
-require_once __DIR__ . '/../includes/requests_data.php';
-require_once __DIR__ . '/../includes/documents_data.php';
+require_once __DIR__ . '/../dashboard/functions.php';
+require_once __DIR__ . '/../clients/functions.php';
+require_once __DIR__ . '/../requests/functions.php';
+require_once __DIR__ . '/../documents/functions.php';
 require_once __DIR__ . '/../includes/components.php';
+require_once __DIR__ . '/../clients/picker.php';
 require_once __DIR__ . '/framework.php';
 
 $cli = PHP_SAPI === 'cli';
@@ -28,14 +29,14 @@ if ($cli) {
     exit($failed ? 1 : 0);
 }
 ?><!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tests · <?= e(APP_NAME) ?></title>
-<link rel="stylesheet" href="<?= e(url('assets/vendor/bootstrap/css/bootstrap.min.css')) ?>"></head>
-<body class="bg-light"><div class="container py-4" style="max-width:900px">
-<h1 class="h3">Automated tests</h1>
-<div class="alert alert-<?= $failed ? 'danger' : 'success' ?>"><strong><?= $total - $failed ?> of <?= $total ?> passed.</strong><?= $failed ? " $failed failed." : ' All good.' ?></div>
-<table class="table table-sm bg-white"><thead><tr><th>Result</th><th>Type</th><th>Test</th></tr></thead><tbody>
+<link rel="stylesheet" href="<?= e(url('assets/css/app.css')) ?>"></head>
+<body><div style="max-width:900px;margin:0 auto;padding:28px 16px">
+<h1 class="page-title mb-3">Automated tests</h1>
+<div class="alert alert--<?= $failed ? 'danger' : 'success' ?>"><strong><?= $total - $failed ?> of <?= $total ?> passed.</strong><?= $failed ? " $failed failed." : ' All good.' ?></div>
+<div class="panel"><div class="table-wrap"><table class="table"><thead><tr><th>Result</th><th>Type</th><th>Test</th></tr></thead><tbody>
 <?php foreach ($results as $r): ?>
-<tr class="<?= $r['pass'] ? '' : 'table-danger' ?>"><td><?= $r['pass'] ? '✅ PASS' : '❌ FAIL' ?></td><td><?= e($r['group']) ?></td>
+<tr<?= $r['pass'] ? '' : ' style="background:#fdeceb"' ?>><td><?= $r['pass'] ? '✅ PASS' : '❌ FAIL' ?></td><td><?= e($r['group']) ?></td>
 <td><?= e($r['name']) ?><?php if (!$r['pass']): ?><div class="small text-danger"><?= e($r['error']) ?></div><?php endif; ?></td></tr>
-<?php endforeach; ?></tbody></table>
-<p class="text-muted small">Unit tests need no database. Integration tests read your real database and expect the sample data.</p>
+<?php endforeach; ?></tbody></table></div></div>
+<p class="muted small mt-3">Unit tests need no database. Integration tests read your real database and expect the sample data.</p>
 </div></body></html>

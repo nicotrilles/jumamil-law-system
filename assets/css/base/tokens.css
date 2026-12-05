@@ -1,0 +1,32 @@
+/* Design tokens: change colours, fonts and spacing here and the whole app follows. */
+:root {
+  --font-body: Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --font-heading: Georgia, "Times New Roman", serif;
+
+  --ink: #172a3a;
+  --ink-soft: #34495a;
+  --muted: #748392;
+  --line: #e6ebef;
+  --line-strong: #cfd8de;
+  --surface: #ffffff;
+  --canvas: #f5f7f9;
+
+  --navy: #18384c;
+  --teal: #167a75;
+  --teal-dark: #11635f;
+  --teal-soft: #e3f0ef;
+
+  --danger: #b3261e;
+  --danger-dark: #8f1d17;
+
+  --radius: 8px;
+  --radius-sm: 6px;
+  --shadow: 0 2px 9px rgba(27, 48, 65, .045);
+  --focus-ring: 0 0 0 3px rgba(22, 122, 117, .2);
+
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
+}

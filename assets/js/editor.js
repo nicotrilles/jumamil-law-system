@@ -7,7 +7,7 @@
   if (!form || !editor) { return; }
   let dirty = false, submitting = false;
 
-  document.querySelectorAll('.editor-toolbar [data-cmd]').forEach(function (btn) {
+  document.querySelectorAll('.editor__toolbar [data-cmd]').forEach(function (btn) {
     btn.addEventListener('mousedown', function (ev) { ev.preventDefault(); });          // keep the text selection
     btn.addEventListener('click', function () {
       editor.focus();

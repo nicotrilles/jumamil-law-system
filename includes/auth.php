@@ -124,10 +124,10 @@ function require_login(bool $allowPasswordChangePage = false): array
     if ($user === null) {
         start_session();
         flash('warning', 'Please sign in to continue.');
-        redirect('login.php');
+        redirect('auth/login.php');
     }
     if ((int)$user['must_change_password'] === 1 && !$allowPasswordChangePage) {
-        redirect('change_password.php');
+        redirect('auth/change_password.php');
     }
     return $user;
 }
@@ -140,8 +140,8 @@ function require_role(array $user, string ...$roles): void
         $pageTitle = 'Access denied';
         $activeNav = '';
         require __DIR__ . '/header.php';
-        echo '<div class="panel p-4"><h2 class="h5">Access denied</h2>'
-           . '<p class="mb-0 text-muted">Your role (' . e($user['role_name']) . ') is not allowed to open this page.</p></div>';
+        echo '<div class="panel p-4"><h2 class="heading-md">Access denied</h2>'
+           . '<p class="mb-0 muted">Your role (' . e($user['role_name']) . ') is not allowed to open this page.</p></div>';
         require __DIR__ . '/footer.php';
         exit;
     }

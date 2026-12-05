@@ -1,6 +1,7 @@
 <?php
 /** Small shared helper functions used by every page. */
 require_once __DIR__ . '/../config/config.php';
+require_once __DIR__ . '/icons.php';
 
 /** A business rule was broken. The message is safe to show to the user. */
 class RuleViolation extends RuntimeException {}
@@ -11,7 +12,7 @@ function e(mixed $value): string
     return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-/** Build a link inside this project, e.g. url('dashboard.php'). */
+/** Build a link inside this project, e.g. url('dashboard/'). */
 function url(string $path = ''): string
 {
     return BASE_URL . '/' . ltrim($path, '/');
@@ -125,7 +126,7 @@ const REQUEST_STATUS_LABELS = [
 function status_badge(string $status, array $labels): string
 {
     [$text, $color] = $labels[$status] ?? [$status, 'secondary'];
-    return '<span class="badge status-badge text-bg-' . e($color) . '">' . e($text) . '</span>';
+    return '<span class="badge badge--' . e($color) . '">' . e($text) . '</span>';
 }
 function document_status_badge(string $status): string { return status_badge($status, DOCUMENT_STATUS_LABELS); }
 function request_status_badge(string $status): string  { return status_badge($status, REQUEST_STATUS_LABELS); }
@@ -141,4 +142,18 @@ function initials(string $name): string
         if (mb_strlen($out) >= 2) { break; }
     }
     return $out !== '' ? $out : '?';
+}
+
+// ---------- Search helpers (used by the Clients, Requests and Documents lists) ----------
+/** Make % and _ typed by a person match literally in a LIKE search. */
+function like_escape(string $text): string
+{
+    return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $text);
+}
+
+/** Split a search box into up to 5 words. A client must match every word. */
+function search_words(string $query): array
+{
+    $words = preg_split('/\s+/u', trim($query), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+    return array_map(fn($w) => mb_substr($w, 0, 100), array_slice($words, 0, 5));
 }

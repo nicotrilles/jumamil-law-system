@@ -1,0 +1,5 @@
+/* Label/value pairs (<dl class="details">). */
+.details { font-size: 12.5px; }
+.details dt { color: var(--muted); }
+.details dd { margin-bottom: 12px; }
+.details dd:last-child { margin-bottom: 0; }

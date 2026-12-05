@@ -1,0 +1,7 @@
+/* Simple vertical lists (history, documents needing work, search results). */
+.list { margin: 0; padding: 0; border: 0; }
+.list__item { display: block; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+.list__item:last-child { border-bottom: 0; }
+.list--compact .list__item { padding: 9px 18px; font-size: 12px; }
+.list__item--action { width: 100%; border-width: 0 0 1px; background: var(--surface); text-align: left; }
+.list__item--action:hover { background: #f4f8f8; }

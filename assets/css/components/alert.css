@@ -1,0 +1,12 @@
+/* Messages. <div class="alert alert--success">. Variants: success danger warning info neutral. */
+.alert { position: relative; margin-bottom: var(--space-3); padding: 12px 16px; border: 1px solid; border-radius: var(--radius-sm); }
+.alert--success { color: #14532d; background: #e3f4ea; border-color: #b9e0c7; }
+.alert--danger  { color: #7a1e17; background: #fdeceb; border-color: #f2c1bd; }
+.alert--warning { color: #6b4a00; background: #fff5d9; border-color: #f1dc9b; }
+.alert--info    { color: #0b4a5b; background: #e2f1f6; border-color: #b8dce8; }
+.alert--neutral { color: #3b4a56; background: #eef1f4; border-color: #d3dae0; }
+.alert--dismissible { padding-right: 44px; }
+.alert__close { position: absolute; top: 8px; right: 10px; border: 0; background: transparent; color: inherit; font-size: 20px; line-height: 1; opacity: .6; }
+.alert__close:hover { opacity: 1; }
+.alert ul { padding-left: 1.2rem; list-style: disc; margin-top: 4px; }
+.alert .icon { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }

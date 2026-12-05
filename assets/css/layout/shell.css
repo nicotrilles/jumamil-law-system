@@ -1,0 +1,18 @@
+/* App shell: sidebar + top bar + page area. */
+.app { display: flex; min-height: 100vh; }
+.main { flex: 1; min-width: 0; }
+.topbar { height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 34px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.topbar__trail { color: #8795a1; font-size: 12px; }
+.topbar__trail span { padding: 0 9px; color: #c5cdd3; }
+.topbar__trail strong { color: var(--ink-soft); font-weight: 600; }
+.topbar__actions { display: flex; align-items: center; gap: 16px; }
+.topbar__link { display: inline-flex; align-items: center; gap: 6px; color: #536574; font-size: 12px; }
+.role-pill { padding: 3px 10px; border-radius: 12px; color: #2c6f6a; background: var(--teal-soft); font-size: 11px; font-weight: 600; }
+.page { max-width: 1480px; margin: 0 auto; padding: 28px 34px 44px; }
+.page-header { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 22px; }
+.page-header__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 991px) {
+  .app { flex-direction: column; }
+  .topbar { padding: 0 16px; }
+  .page { padding: 22px 16px 36px; }
+}

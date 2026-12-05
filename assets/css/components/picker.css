@@ -1,0 +1,6 @@
+/* Client picker (search and choose clients). Script: assets/js/client-picker.js */
+.picker__row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: #fbfcfd; }
+.picker__name { flex: 1; min-width: 0; }
+.picker__role { max-width: 190px; }
+.picker__results { position: absolute; z-index: 30; left: 0; right: 0; max-height: 260px; overflow: auto; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); box-shadow: 0 8px 24px rgba(20,40,58,.15); }
+.picker__results .list__item { padding: 9px 12px; font-size: 13px; }

@@ -1,6 +1,6 @@
     </main>
   </div>
 </div>
-<script src="<?= e(url('assets/vendor/bootstrap/js/bootstrap.bundle.min.js')) ?>"></script>
+<script src="<?= e(url('assets/js/ui.js')) ?>" defer></script>
 </body>
 </html>
