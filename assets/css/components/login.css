@@ -1,10 +1,10 @@
 /* Sign-in page. */
 .login { min-height: 100vh; display: grid; grid-template-columns: minmax(300px, 5fr) 6fr; }
-.login__brand { display: flex; flex-direction: column; justify-content: space-between; padding: 48px; background: var(--navy); color: #d7e3e9; }
+.login__brand { display: flex; flex-direction: column; justify-content: space-between; padding: 48px; background: #181818; color: #d7e3e9; }
 .login__brand h1 { margin: 28px 0 10px; color: #fff; font: 600 30px var(--font-heading); }
 .login__brand p { max-width: 340px; color: #a9bfca; }
 .login__brand small { color: #8da7b3; }
 .login__form-side { display: grid; place-items: center; padding: 32px; }
 .login__card { width: 100%; max-width: 380px; }
-.login__card h2 { color: #20394c; font: 600 24px var(--font-heading); }
+.login__card h2 { color: #181818; font: 600 24px var(--font-heading); }
 @media (max-width: 991px) { .login { grid-template-columns: 1fr; } .login__brand { padding: 28px; } }
