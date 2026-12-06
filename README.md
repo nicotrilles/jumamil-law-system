@@ -1,7 +1,7 @@
 # Jumamil Law System
 
 PHP 8.3 + MySQL/MariaDB (XAMPP). Plain PHP files, PDO, and our own component-based CSS. No Composer and no CSS framework.
-Finished so far: sign-in and roles, Clients, Requests, Documents (drafts). Next: Module 5 (submit and review).
+Finished so far: sign-in and roles, Clients, Requests, Documents (drafts), Submit and review (versions). Next: Module 6 (print, sign, register).
 
 ## 1. Install or upgrade
 
@@ -30,11 +30,12 @@ jumamil-law-system/
 ├─ requests/               index.php  form.php  view.php  action.php
 │                          functions.php (ALL request database functions)
 ├─ documents/              index.php  form.php  view.php  edit.php  action.php
+│                          review.php  version.php  (Module 5)
 │                          functions.php (ALL document database functions)  sanitize.php (text cleaner)
 ├─ assets/
 │   ├─ css/                app.css + base/ layout/ components/   (see section 3)
 │   └─ js/                 ui.js (pop-ups)  client-picker.js  editor.js
-├─ storage/private/        templates, saved versions, scans (blocked from the web)
+├─ storage/private/        templates, saved version files, scans (blocked from the web). Back this up with the database.
 ├─ tests/                  run.php  framework.php  unit/  integration/
 └─ docs/module-guides/     the earlier module checklists
 ```
@@ -77,7 +78,7 @@ To add a new component: create `components/mything.css` and add one `@import` li
 | `tests/run.php` | `tests/run.php` (same) |
 
 ## 5. Run the tests
-Open <http://localhost/jumamil-law-system/tests/run.php>. Expected: **122 of 122 passed**. (Anything the tests create is rolled back.)
+Open <http://localhost/jumamil-law-system/tests/run.php>. Expected: **138 of 138 passed**. (Anything the tests create is rolled back.)
 
 ## 6. Sample accounts (development only)
 Password for all: `DevPass#2026`. `attorney.dev` (Managing Attorney), `staff1.dev` and `staff2.dev` (Office Staff), `former.dev` (inactive).

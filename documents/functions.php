@@ -227,3 +227,199 @@ function document_cancel(PDO $pdo, int $id, ?string $reason, int $userId): void
         log_activity($pdo, $userId, 'document.cancelled', "Document #$id cancelled in request #{$row['request_id']}", 'request_documents', $id);
     });
 }
+
+
+// =====================================================================================================
+// Module 5: submit for review, versions and the Attorney's review
+// A version is an unchangeable copy of the document text at the moment it was submitted. Its text lives in a
+// read-only file (storage/private/versions/...) whose SHA-256 is recorded in the database, so any later change is detectable.
+// =====================================================================================================
+
+const REVIEWABLE_STATUSES = ['submitted_for_review', 'under_review', 'resubmitted'];   // "under_review" is unused until question A15 is answered
+const SUBMIT_NOTE_MAX = 1000;
+const REVIEW_COMMENT_MAX = 2000;
+
+/** True when the document text has nothing a person could read (empty, only spaces or empty tags). */
+function document_text_is_empty(string $html): bool
+{
+    $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    return preg_replace('/[\s\x{00A0}]+/u', '', $text) === '';
+}
+
+/** Why a document cannot be submitted for review right now (null = it can). */
+function document_submit_block_reason(string $docStatus, string $requestStatus, string $content): ?string
+{
+    if ($requestStatus === 'completed') { return 'The request is completed and locked.'; }
+    if ($requestStatus === 'cancelled') { return 'The request was cancelled.'; }
+    if (!in_array($docStatus, EDITABLE_STATUSES, true)) {
+        return match (true) {
+            $docStatus === 'cancelled' => 'This document was cancelled.',
+            $docStatus === 'signed_executed' => 'This document is already signed.',
+            in_array($docStatus, REVIEWABLE_STATUSES, true) => 'This document is already waiting for review.',
+            default => 'This document has already been approved.',
+        };
+    }
+    if (document_text_is_empty($content)) { return 'The document is empty. Write the text before submitting it.'; }
+    return null;
+}
+
+/** Why a document cannot be reviewed right now (null = it can). */
+function document_review_block_reason(string $docStatus, string $requestStatus): ?string
+{
+    if ($requestStatus === 'completed') { return 'The request is completed and locked.'; }
+    if ($requestStatus === 'cancelled') { return 'The request was cancelled.'; }
+    if (in_array($docStatus, REVIEWABLE_STATUSES, true)) { return null; }
+    return match ($docStatus) {
+        'draft' => 'This document has not been submitted for review yet.',
+        'revision_required' => 'This document is waiting for its author to revise it.',
+        'cancelled' => 'This document was cancelled.',
+        'signed_executed' => 'This document is already signed.',
+        default => 'This document has already been reviewed.',
+    };
+}
+
+function document_latest_version(PDO $pdo, int $docId): ?array
+{
+    $stmt = $pdo->prepare('SELECT version_id, version_number, created_by, created_at FROM document_versions
+                            WHERE request_document_id = ? ORDER BY version_number DESC LIMIT 1');
+    $stmt->execute([$docId]);
+    return $stmt->fetch() ?: null;
+}
+
+/** All versions of a document, newest first, with the submitter and the latest review decision of each. */
+function document_versions_list(PDO $pdo, int $docId): array
+{
+    $stmt = $pdo->prepare(
+        'SELECT v.version_id, v.version_number, v.created_at, v.created_by, u.full_name AS submitted_by, f.file_size, f.checksum,
+                (SELECT r.decision FROM document_reviews r WHERE r.version_id = v.version_id ORDER BY r.reviewed_at DESC, r.review_id DESC LIMIT 1) AS decision
+           FROM document_versions v
+           JOIN users u ON u.user_id = v.created_by
+      LEFT JOIN version_files f ON f.version_id = v.version_id
+          WHERE v.request_document_id = ? ORDER BY v.version_number DESC'
+    );
+    $stmt->execute([$docId]);
+    return $stmt->fetchAll();
+}
+
+/** Every review of a document, oldest first. Reviews are never edited or removed. */
+function document_reviews_list(PDO $pdo, int $docId): array
+{
+    $stmt = $pdo->prepare(
+        'SELECT r.review_id, r.version_id, v.version_number, r.decision, r.comments, r.reviewed_at, u.full_name AS reviewer
+           FROM document_reviews r JOIN document_versions v ON v.version_id = r.version_id JOIN users u ON u.user_id = r.reviewer_id
+          WHERE v.request_document_id = ? ORDER BY r.reviewed_at, r.review_id'
+    );
+    $stmt->execute([$docId]);
+    return $stmt->fetchAll();
+}
+
+function version_find(PDO $pdo, int $versionId): ?array
+{
+    $stmt = $pdo->prepare(
+        'SELECT v.version_id, v.request_document_id, v.version_number, v.created_by, v.created_at, u.full_name AS submitted_by,
+                d.document_title, d.request_id, d.document_status, rq.request_status, f.storage_location, f.checksum, f.file_size, f.file_format
+           FROM document_versions v
+           JOIN request_documents d ON d.request_document_id = v.request_document_id
+           JOIN requests rq ON rq.request_id = d.request_id
+           JOIN users u ON u.user_id = v.created_by
+      LEFT JOIN version_files f ON f.version_id = v.version_id
+          WHERE v.version_id = ?'
+    );
+    $stmt->execute([$versionId]);
+    return $stmt->fetch() ?: null;
+}
+
+/** The exact text of a version, read from its file and checked against the recorded checksum. Throws RuleViolation if it was altered or is missing. */
+function version_content(array $version): string
+{
+    if (empty($version['storage_location'])) { throw new RuleViolation('This version has no stored file.'); }
+    return sanitize_html(storage_read($version['storage_location'], $version['checksum']));
+}
+
+/**
+ * Submit the working draft for review. Creates the next version (1 for the first submission, then 2, 3...),
+ * saves its read-only file, and moves the document to "Submitted for review" (first time) or "Resubmitted". All or nothing.
+ * Returns the new version number.
+ */
+function document_submit(PDO $pdo, int $id, ?string $note, int $userId): int
+{
+    return in_transaction($pdo, function () use ($pdo, $id, $note, $userId) {
+        $stmt = $pdo->prepare('SELECT d.document_status, d.working_content, r.request_status
+                                 FROM request_documents d JOIN requests r ON r.request_id = d.request_id
+                                WHERE d.request_document_id = ? FOR UPDATE');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        if (!$row) { throw new RuleViolation('The document does not exist.'); }
+        if ($why = document_submit_block_reason($row['document_status'], $row['request_status'], (string)$row['working_content'])) { throw new RuleViolation($why); }
+        $note = trim((string)$note);
+        if (mb_strlen($note) > SUBMIT_NOTE_MAX) { throw new RuleViolation('The note is too long (maximum ' . SUBMIT_NOTE_MAX . ' characters).'); }
+
+        $html = sanitize_html((string)$row['working_content']);
+        $latest = $pdo->prepare('SELECT v.version_number, f.checksum FROM document_versions v LEFT JOIN version_files f ON f.version_id = v.version_id
+                                  WHERE v.request_document_id = ? ORDER BY v.version_number DESC LIMIT 1');
+        $latest->execute([$id]);
+        $last = $latest->fetch();
+        if ($last && hash_equals((string)$last['checksum'], hash('sha256', $html))) {
+            throw new RuleViolation('The document has not changed since version ' . (int)$last['version_number'] . '. Edit it before submitting again.');
+        }
+        $number = $last ? (int)$last['version_number'] + 1 : 1;
+        $location = sprintf('versions/doc-%d/v%d-%s.html', $id, $number, bin2hex(random_bytes(4)));   // random suffix: a leftover file can never collide
+
+        $written = storage_write_new($location, $html);
+        try {
+            $pdo->prepare('INSERT INTO document_versions (request_document_id, version_number, created_by) VALUES (?, ?, ?)')->execute([$id, $number, $userId]);
+            $versionId = (int)$pdo->lastInsertId();
+            $pdo->prepare('INSERT INTO version_files (version_id, storage_location, file_format, checksum, file_size) VALUES (?, ?, ?, ?, ?)')
+                ->execute([$versionId, $location, 'html', $written['sha256'], $written['size']]);
+            $newStatus = $row['document_status'] === 'revision_required' ? 'resubmitted' : 'submitted_for_review';
+            $pdo->prepare('UPDATE request_documents SET document_status = ? WHERE request_document_id = ?')->execute([$newStatus, $id]);
+            $pdo->prepare('INSERT INTO document_status_history (request_document_id, from_status, to_status, changed_by, note) VALUES (?, ?, ?, ?, ?)')
+                ->execute([$id, $row['document_status'], $newStatus, $userId, 'Version ' . $number . ' submitted' . ($note !== '' ? ': ' . $note : '')]);
+            log_activity($pdo, $userId, 'document.submitted', "Document #$id submitted as version $number", 'request_documents', $id);
+        } catch (Throwable $e) {
+            storage_delete($location);                                 // do not leave a file that has no database record
+            throw $e;
+        }
+        return $number;
+    });
+}
+
+/**
+ * The Attorney's decision on one exact version. Approve, or request a revision (comments required).
+ * Rules: Managing Attorney only; only the latest version; never your own submission; one decision per version.
+ */
+function document_review(PDO $pdo, int $docId, int $versionId, string $decision, ?string $comments, array $reviewer): void
+{
+    in_transaction($pdo, function () use ($pdo, $docId, $versionId, $decision, $comments, $reviewer) {
+        if (($reviewer['role_name'] ?? '') !== ROLE_ATTORNEY) { throw new RuleViolation('Only the Managing Attorney can review documents.'); }
+        $reviewerId = (int)$reviewer['user_id'];
+        $stmt = $pdo->prepare('SELECT d.document_status, d.request_id, r.request_status
+                                 FROM request_documents d JOIN requests r ON r.request_id = d.request_id
+                                WHERE d.request_document_id = ? FOR UPDATE');
+        $stmt->execute([$docId]);
+        $row = $stmt->fetch();
+        if (!$row) { throw new RuleViolation('The document does not exist.'); }
+        if ($why = document_review_block_reason($row['document_status'], $row['request_status'])) { throw new RuleViolation($why); }
+        $latest = document_latest_version($pdo, $docId);
+        if (!$latest || (int)$latest['version_id'] !== $versionId) { throw new RuleViolation('This is not the latest version of the document, so it cannot be reviewed.'); }
+        if ((int)$latest['created_by'] === $reviewerId) { throw new RuleViolation('You cannot review a version that you submitted yourself.'); }
+        if (!in_array($decision, ['approved', 'revision_required'], true)) { throw new RuleViolation('Choose “Approve” or “Request revision”.'); }
+        $comments = trim((string)$comments);
+        if (mb_strlen($comments) > REVIEW_COMMENT_MAX) { throw new RuleViolation('The comments are too long (maximum ' . REVIEW_COMMENT_MAX . ' characters).'); }
+        if ($decision === 'revision_required' && $comments === '') { throw new RuleViolation('Write comments that explain what must be revised.'); }
+        $done = $pdo->prepare('SELECT COUNT(*) FROM document_reviews WHERE version_id = ?');
+        $done->execute([$versionId]);
+        if ((int)$done->fetchColumn() > 0) { throw new RuleViolation('This version has already been reviewed.'); }
+
+        $pdo->prepare('INSERT INTO document_reviews (version_id, reviewer_id, decision, comments) VALUES (?, ?, ?, ?)')
+            ->execute([$versionId, $reviewerId, $decision, $comments !== '' ? $comments : null]);
+        $newStatus = $decision === 'approved' ? 'approved_for_printing' : 'revision_required';
+        $pdo->prepare('UPDATE request_documents SET document_status = ? WHERE request_document_id = ?')->execute([$newStatus, $docId]);
+        $n = (int)$latest['version_number'];
+        $pdo->prepare('INSERT INTO document_status_history (request_document_id, from_status, to_status, changed_by, note) VALUES (?, ?, ?, ?, ?)')
+            ->execute([$docId, $row['document_status'], $newStatus, $reviewerId,
+                ($decision === 'approved' ? "Version $n approved" : "Revision requested on version $n") . ($comments !== '' ? ': ' . $comments : '')]);
+        log_activity($pdo, $reviewerId, $decision === 'approved' ? 'document.approved' : 'document.revision_requested',
+            "Document #$docId version $n " . ($decision === 'approved' ? 'approved' : 'sent back for revision'), 'request_documents', $docId);
+    });
+}

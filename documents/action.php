@@ -12,9 +12,13 @@ $id = ctype_digit((string)($_POST['document_id'] ?? '')) ? (int)$_POST['document
 if ($id <= 0 || !document_find($pdo, $id)) { flash('danger', 'That document does not exist.'); redirect('documents/'); }
 
 try {
-    if (($_POST['action'] ?? '') === 'cancel') {
+    $action = $_POST['action'] ?? '';
+    if ($action === 'cancel') {
         document_cancel($pdo, $id, (string)($_POST['reason'] ?? ''), (int)$user['user_id']);
         flash('success', 'Document #' . $id . ' was cancelled.');
+    } elseif ($action === 'submit') {
+        $number = document_submit($pdo, $id, (string)($_POST['note'] ?? ''), (int)$user['user_id']);
+        flash('success', 'Version ' . $number . ' was submitted for review. The document is locked until it is reviewed.');
     } else {
         flash('danger', 'Unknown action.');
     }

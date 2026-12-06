@@ -62,7 +62,7 @@ require __DIR__ . '/../includes/header.php';
       <ul class="list">
         <?php foreach ($attention as $d): ?>
           <li class="list__item px-3 py-3">
-            <div class="flex justify-between gap-2"><a class="semibold" href="<?= e(url('documents/view.php?id=' . (int)$d['request_document_id'])) ?>"><?= e($d['document_title']) ?></a><?= document_status_badge($d['document_status']) ?></div>
+            <div class="flex justify-between gap-2"><a class="semibold" href="<?= e(url((is_attorney($user) ? 'documents/review.php?id=' : 'documents/view.php?id=') . (int)$d['request_document_id'])) ?>"><?= e($d['document_title']) ?></a><?= document_status_badge($d['document_status']) ?></div>
             <small class="muted"><?= e($d['type_name']) ?> · Request #<?= (int)$d['request_id'] ?> · updated <?= e(fmt_dt($d['updated_at'])) ?></small>
           </li>
         <?php endforeach; ?>

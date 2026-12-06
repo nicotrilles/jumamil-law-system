@@ -35,3 +35,37 @@ function storage_read(string $relative, string $expectedSha256): string
     }
     return $data;
 }
+
+/**
+ * Save a NEW file in the private storage folder. It is created exclusively (an existing file is never overwritten)
+ * and made read-only. Returns ['sha256' => ..., 'size' => ...]. Used for document version snapshots.
+ */
+function storage_write_new(string $relative, string $data): array
+{
+    if ($relative === '' || !preg_match('#^[A-Za-z0-9._/-]+$#', $relative) || str_contains($relative, '..') || str_starts_with($relative, '/')) {
+        throw new RuleViolation('The file location is not valid.');
+    }
+    $full = STORAGE_ROOT . '/' . $relative;
+    $dir = dirname($full);
+    if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+        throw new RuleViolation('The storage folder could not be created. Please contact the administrator.');
+    }
+    $handle = @fopen($full, 'xb');                                   // 'x' = fail if the file already exists
+    if ($handle === false) { throw new RuleViolation('The version file could not be saved. Please contact the administrator.'); }
+    $ok = fwrite($handle, $data) === strlen($data);
+    fclose($handle);
+    if (!$ok) { @unlink($full); throw new RuleViolation('The version file could not be written completely. Please try again.'); }
+    @chmod($full, 0444);
+    return ['sha256' => hash('sha256', $data), 'size' => strlen($data)];
+}
+
+/** Remove a stored file. Used only to undo a save that did not complete (and by tests). */
+function storage_delete(string $relative): void
+{
+    $path = storage_safe_path($relative);
+    if ($path !== null) {
+        @chmod($path, 0666);                                          // needed on Windows, where read-only files cannot be deleted
+        @unlink($path);
+        @rmdir(dirname($path));                                       // removes the folder only if it is now empty
+    }
+}

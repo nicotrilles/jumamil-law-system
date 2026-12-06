@@ -75,3 +75,53 @@ test(DU, 'cancel rule: not signed, not already cancelled, request open', functio
     expect_true(document_cancel_block_reason('cancelled', 'open') !== null);
     expect_true(document_cancel_block_reason('draft', 'completed') !== null);
 });
+
+// ---- Module 5 (submit and review): rule functions and file saving ----
+/** Some file systems (for example certain network or container mounts) ignore chmod. Only assert "read-only" where it is honoured. */
+function fs_honours_chmod(): bool
+{
+    $probe = STORAGE_ROOT . '/.chmod-probe-' . bin2hex(random_bytes(3));
+    file_put_contents($probe, 'x'); chmod($probe, 0444); clearstatcache(true, $probe);
+    $honoured = (fileperms($probe) & 0222) === 0;
+    @chmod($probe, 0666); @unlink($probe);
+    return $honoured;
+}
+test(DU, 'empty-text check: spaces, empty tags and &nbsp; count as empty', function () {
+    foreach (['', '   ', '<p></p>', '<p><br></p>', '<p>&nbsp;</p>', "<div> \n </div>"] as $e) { expect_true(document_text_is_empty($e), json_encode($e)); }
+    expect_same(false, document_text_is_empty('<p>x</p>')); expect_same(false, document_text_is_empty('0'));
+});
+test(DU, 'submit rule: only draft or revision-required with real text, while the request is open', function () {
+    expect_same(null, document_submit_block_reason('draft', 'open', '<p>Text</p>'));
+    expect_same(null, document_submit_block_reason('revision_required', 'open', '<p>Text</p>'));
+    expect_true(str_contains(document_submit_block_reason('draft', 'open', '<p> </p>'), 'empty'));
+    foreach (['submitted_for_review', 'under_review', 'resubmitted', 'approved_for_printing', 'awaiting_wet_ink_signature', 'signed_executed', 'cancelled'] as $s) {
+        expect_true(document_submit_block_reason($s, 'open', '<p>Text</p>') !== null, "$s cannot be submitted");
+    }
+    expect_true(str_contains(document_submit_block_reason('draft', 'completed', '<p>x</p>'), 'locked'));
+    expect_true(str_contains(document_submit_block_reason('draft', 'cancelled', '<p>x</p>'), 'cancelled'));
+});
+test(DU, 'review rule: only documents waiting for review, while the request is open', function () {
+    foreach (['submitted_for_review', 'resubmitted', 'under_review'] as $s) { expect_same(null, document_review_block_reason($s, 'open'), $s); }
+    foreach (['draft', 'revision_required', 'approved_for_printing', 'awaiting_wet_ink_signature', 'signed_executed', 'cancelled'] as $s) {
+        expect_true(document_review_block_reason($s, 'open') !== null, "$s cannot be reviewed");
+    }
+    expect_true(document_review_block_reason('submitted_for_review', 'completed') !== null);
+});
+test(DU, 'storage: a new file is saved read-only, never overwritten, and bad locations are refused', function () {
+    $loc = 'tests-tmp/unit-' . bin2hex(random_bytes(4)) . '.txt';
+    try {
+        $r = storage_write_new($loc, 'hello');
+        expect_same(hash('sha256', 'hello'), $r['sha256']); expect_same(5, $r['size']);
+        $path = storage_safe_path($loc);
+        expect_true($path !== null && file_get_contents($path) === 'hello');
+        if (fs_honours_chmod()) { clearstatcache(true, $path); expect_same(0, fileperms($path) & 0222, 'read-only'); }
+        $refused = false;
+        try { storage_write_new($loc, 'other'); } catch (RuleViolation $e) { $refused = true; }
+        expect_true($refused, 'must not overwrite'); expect_same('hello', file_get_contents($path));
+        foreach (['../x.txt', '/abs.txt', 'a b.txt', ''] as $bad) {
+            $bl = false; try { storage_write_new($bad, 'x'); } catch (RuleViolation $e) { $bl = true; }
+            expect_true($bl, 'refuse ' . json_encode($bad));
+        }
+    } finally { storage_delete($loc); }
+    expect_same(null, storage_safe_path($loc), 'deleted');
+});

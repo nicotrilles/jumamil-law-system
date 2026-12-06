@@ -15,6 +15,10 @@ $openCount = 0;
 if (!$lockedToPasswordChange) {
     $openCount = (int)db()->query("SELECT COUNT(*) FROM requests WHERE request_status = 'open'")->fetchColumn();
 }
+$reviewCount = 0;
+if (!$lockedToPasswordChange && is_attorney($user)) {
+    $reviewCount = (int)db()->query("SELECT COUNT(*) FROM request_documents WHERE document_status IN ('submitted_for_review','under_review','resubmitted')")->fetchColumn();
+}
 header('X-Frame-Options: SAMEORIGIN');
 header('X-Content-Type-Options: nosniff');
 $sections = [];
@@ -43,6 +47,7 @@ foreach (nav_items_for($user['role_name']) as $navEntry) { $sections[$navEntry['
               <?= icon($navItem['icon']) ?>
               <span><?= e($navItem['label']) ?></span>
               <?php if ($navItem['key'] === 'requests'): ?><span class="nav-item__count" title="Open requests"><?= $openCount ?></span>
+              <?php elseif ($navItem['key'] === 'documents' && $reviewCount > 0): ?><span class="nav-item__count" title="Documents awaiting your review"><?= $reviewCount ?></span>
               <?php elseif (!$navItem['built']): ?><span class="nav-item__soon">Soon</span><?php endif; ?>
             </a>
           <?php endforeach; ?>
