@@ -5,7 +5,7 @@
 .btn .icon { width: 16px; height: 16px; }
 .btn--primary { color: #fff; background: var(--teal); border-color: var(--teal); }
 .btn--primary:hover { color: #fff; background: var(--teal-dark); border-color: var(--teal-dark); }
-.btn--secondary { color: #0f1112; background: var(--surface); border-color: var(--line-strong); }
+.btn--secondary { color: #4a5d6b; background: var(--surface); border-color: var(--line-strong); }
 .btn--secondary:hover { color: var(--ink); background: #f1f5f7; border-color: #b9c5cd; }
 .btn--danger { color: #fff; background: var(--danger); border-color: var(--danger); }
 .btn--danger:hover { color: #fff; background: var(--danger-dark); border-color: var(--danger-dark); }

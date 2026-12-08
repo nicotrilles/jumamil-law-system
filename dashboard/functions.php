@@ -20,7 +20,9 @@ function dashboard_stats(PDO $pdo): array
 /** Documents that need the person's action: the Attorney reviews, Office Staff finish drafts and revisions. */
 function dashboard_attention_documents(PDO $pdo, string $role, int $limit = 6): array
 {
-    $statuses = $role === ROLE_ATTORNEY ? AWAITING_REVIEW_STATUSES : ['revision_required', 'draft'];
+    $statuses = $role === ROLE_ATTORNEY
+        ? array_merge(AWAITING_REVIEW_STATUSES, ['awaiting_wet_ink_signature'])      // review it, or confirm its wet-ink signing
+        : ['revision_required', 'draft', 'approved_for_printing'];                  // finish it, fix it, or print it
     $marks = implode(',', array_fill(0, count($statuses), '?'));
     $sql = "SELECT d.request_document_id, d.request_id, d.document_title, d.document_status, d.updated_at, dt.type_name
               FROM request_documents d JOIN document_types dt ON dt.document_type_id = d.document_type_id

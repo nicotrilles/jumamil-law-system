@@ -1,5 +1,5 @@
 /* Headings and text helpers. */
-.page-title { color: #181818; font: 600 26px var(--font-heading); letter-spacing: -.02em; }
+.page-title { color: #20394c; font: 600 26px var(--font-heading); letter-spacing: -.02em; }
 .page-subtitle { margin-top: 6px; color: #84919c; font-size: 13px; }
 .heading-lg { font: 600 20px var(--font-heading); color: #20394c; }
 .heading-md { font: 600 17px var(--font-heading); color: #20394c; }

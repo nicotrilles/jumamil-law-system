@@ -1,0 +1,9 @@
+/* What comes out of the printer: only the document text, no menus or buttons. Elements with .no-print are hidden on paper. */
+@media print {
+  body { background: #fff; }
+  .sidebar, .topbar, .no-print, .alert, .page-header { display: none !important; }
+  .app, .main { display: block; }
+  .page { max-width: none; margin: 0; padding: 0; }
+  .paper { max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none; border-radius: 0; font-size: 12pt; }
+  @page { margin: 22mm; }
+}

@@ -13,12 +13,17 @@ $history  = document_history($pdo, $id);
 $versions = document_versions_list($pdo, $id);
 $reviews  = document_reviews_list($pdo, $id);
 $latest   = $versions[0] ?? null;
+$prints   = document_prints_list($pdo, $id);
+$signatories = document_signatories_list($pdo, $id);
+$registration = document_registration_find($pdo, $id);
 $status   = $doc['document_status'];
 
 $editBlock   = document_edit_block_reason($status, $doc['request_status']);
 $cancelBlock = document_cancel_block_reason($status, $doc['request_status']);
 $submitBlock = document_submit_block_reason($status, $doc['request_status'], (string)$doc['working_content']);
 $reviewBlock = document_review_block_reason($status, $doc['request_status']);
+$printBlock  = document_print_block_reason($status, $doc['request_status']);
+$regBlock    = document_registration_block_reason($status, $doc['request_status']);
 $canReview   = is_attorney($user) && $reviewBlock === null && $latest !== null && (int)$latest['created_by'] !== (int)$user['user_id'];
 $ownSubmission = is_attorney($user) && $reviewBlock === null && $latest !== null && (int)$latest['created_by'] === (int)$user['user_id'];
 
@@ -68,7 +73,11 @@ require __DIR__ . '/../includes/header.php';
 <?php elseif ($status === 'approved_for_printing' && $approval): ?>
   <div class="alert alert--success"><strong>Approved</strong> by <?= e($approval['reviewer']) ?> on <?= e(fmt_dt($approval['reviewed_at'])) ?> (version <?= (int)$approval['version_number'] ?>).
     <?= $approval['comments'] ? 'Comment: ' . e($approval['comments']) : '' ?>
-    <div class="small mt-2"><?= icon('tools') ?> <strong>Placeholder:</strong> printing and wet-ink signing arrive in Module 6.</div></div>
+    <div class="small mt-2"><strong>Next:</strong> print the approved version, then the people sign it in wet ink.</div></div>
+<?php elseif ($status === 'awaiting_wet_ink_signature'): ?>
+  <div class="alert alert--info"><strong>Printed and waiting for wet-ink signatures.</strong> The Managing Attorney confirms each signature on the <a href="<?= e(url('documents/signing.php?id=' . $id)) ?>">signing page</a>. Printing is not signing.</div>
+<?php elseif ($status === 'signed_executed'): ?>
+  <div class="alert alert--success"><strong>Signed (executed).</strong> <?= $registration ? 'The notarial registration is recorded.' : 'Next: record the notarial registration from the physical Notarial Register.' ?></div>
 <?php elseif ($editBlock !== null): ?>
   <div class="alert alert--info"><?= icon('lock') ?> <?= e($editBlock) ?></div>
 <?php endif; ?>
@@ -116,6 +125,43 @@ require __DIR__ . '/../includes/header.php';
       <?php endif; ?>
       <?php endif; ?>
     </div>
+
+    <?php if (in_array($status, ['approved_for_printing', 'awaiting_wet_ink_signature', 'signed_executed'], true) || $signatories || $prints): ?>
+    <div class="panel">
+      <div class="panel__head"><h2>Printing and signing</h2>
+        <span class="cluster">
+          <?php if ($printBlock === null): ?><a class="btn btn--sm btn--primary" href="<?= e(url('documents/print.php?id=' . $id)) ?>"><?= icon('file') ?> Print this version</a><?php endif; ?>
+          <a class="btn btn--sm btn--secondary" href="<?= e(url('documents/signing.php?id=' . $id)) ?>">Signatories and signing</a>
+        </span></div>
+      <div class="panel__body">
+        <dl class="details">
+          <dt>Printing</dt>
+          <dd><?php if (!$prints): ?>Not printed yet.<?php else: $lastPrint = end($prints); ?><?= count($prints) ?> record<?= count($prints) === 1 ? '' : 's' ?>. Latest: <strong><?= e(ucfirst($lastPrint['print_outcome'])) ?></strong> (version <?= (int)$lastPrint['version_number'] ?>, <?= e($lastPrint['printed_by_name']) ?>, <?= e(fmt_dt($lastPrint['attempted_at'])) ?>)<?php endif; ?></dd>
+          <dt>Signatories</dt>
+          <dd><?php if (!$signatories): ?>None listed yet.<?php else: ?><?php foreach ($signatories as $sg): ?>
+            <div><?= e($sg['signatory_name']) ?><?= $sg['capacity'] ? ' <span class="muted">(' . e($sg['capacity']) . ')</span>' : '' ?> ·
+              <?= $sg['actual_signed_date'] ? '<span class="badge badge--success">Signed ' . e(fmt_date($sg['actual_signed_date'])) . '</span>' : '<span class="badge badge--secondary">' . ((int)$sg['is_required'] === 1 ? 'Required, not signed yet' : 'Optional, not signed') . '</span>' ?></div>
+          <?php endforeach; ?><?php endif; ?></dd>
+        </dl>
+      </div>
+    </div>
+    <?php endif; ?>
+
+    <?php if ($registration || $status === 'signed_executed'): ?>
+    <div class="panel">
+      <div class="panel__head"><h2>Notarial registration</h2>
+        <?php if ($regBlock === null): ?><a class="btn btn--sm <?= $registration ? 'btn--secondary' : 'btn--primary' ?>" href="<?= e(url('documents/registration.php?id=' . $id)) ?>"><?= $registration ? 'Correct registration' : 'Record registration' ?></a><?php endif; ?></div>
+      <div class="panel__body">
+        <?php if ($registration): ?>
+          <dl class="details">
+            <?php foreach (REGISTRATION_FIELDS as $field => [$label]): ?><dt><?= e($label) ?></dt><dd><?= e($registration[$field] ?? '—') ?></dd><?php endforeach; ?>
+            <dt>Recorded</dt><dd><?= e(fmt_dt($registration['recorded_at'])) ?> by <?= e($registration['recorded_by_name']) ?></dd>
+          </dl>
+          <a class="small" href="<?= e(url('documents/registration.php?id=' . $id)) ?>">Registration history</a>
+        <?php else: ?><p class="muted mb-0">Not recorded yet.</p><?php endif; ?>
+      </div>
+    </div>
+    <?php endif; ?>
   </div>
 
   <div class="stack">

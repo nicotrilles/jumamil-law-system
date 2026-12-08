@@ -24,4 +24,4 @@
 /* Forms with two columns */
 .form-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
 .form-grid > * { grid-column: span 12; }
-@media (min-width: 768px) { .form-grid__7 { grid-column: span 7; } .form-grid__5 { grid-column: span 5; } }
+@media (min-width: 768px) { .form-grid__7 { grid-column: span 7; } .form-grid__5 { grid-column: span 5; } .form-grid__6 { grid-column: span 6; } }

@@ -125,3 +125,52 @@ test(DU, 'storage: a new file is saved read-only, never overwritten, and bad loc
     } finally { storage_delete($loc); }
     expect_same(null, storage_safe_path($loc), 'deleted');
 });
+
+// ---- Module 6 (print, sign, register): rule functions ----
+test(DU, 'print rule: only approved documents, never signed or cancelled ones, never in a closed request', function () {
+    expect_same(null, document_print_block_reason('approved_for_printing', 'open'));
+    expect_same(null, document_print_block_reason('awaiting_wet_ink_signature', 'open'));
+    foreach (['draft', 'submitted_for_review', 'resubmitted', 'revision_required', 'signed_executed', 'cancelled'] as $s) { expect_true(document_print_block_reason($s, 'open') !== null, $s); }
+    expect_true(str_contains(document_print_block_reason('approved_for_printing', 'completed'), 'locked'));
+});
+test(DU, 'signatory rule: editable until signed or cancelled', function () {
+    foreach (['draft', 'approved_for_printing', 'awaiting_wet_ink_signature'] as $s) { expect_same(null, document_signatory_edit_block_reason($s, 'open'), $s); }
+    expect_true(document_signatory_edit_block_reason('signed_executed', 'open') !== null);
+    expect_true(document_signatory_edit_block_reason('cancelled', 'open') !== null);
+    expect_true(document_signatory_edit_block_reason('draft', 'cancelled') !== null);
+});
+test(DU, 'signing rule: only after printing; a document that is not printed yet says so', function () {
+    expect_same(null, document_signing_block_reason('awaiting_wet_ink_signature', 'open'));
+    expect_same(null, document_signing_block_reason('signed_executed', 'open'));
+    expect_true(str_contains(document_signing_block_reason('approved_for_printing', 'open'), 'Print it first'));
+    foreach (['draft', 'submitted_for_review', 'revision_required', 'cancelled'] as $s) { expect_true(document_signing_block_reason($s, 'open') !== null, $s); }
+});
+test(DU, 'registration rule: only after the document is signed', function () {
+    expect_same(null, document_registration_block_reason('signed_executed', 'open'));
+    foreach (['approved_for_printing', 'awaiting_wet_ink_signature', 'draft', 'cancelled'] as $s) { expect_true(document_registration_block_reason($s, 'open') !== null, $s); }
+    expect_true(document_registration_block_reason('signed_executed', 'completed') !== null);
+});
+test(DU, 'registration fields: free text, trimmed, empty becomes NULL, at least one required', function () {
+    $r = registration_validate(['official_document_number' => '  1024 ', 'register_book_number' => '', 'register_page_number' => "7  b", 'register_series_year' => '2026']);
+    expect_same([], $r['errors']);
+    expect_same(['official_document_number' => '1024', 'register_book_number' => null, 'register_page_number' => '7 b', 'register_series_year' => '2026'], $r['data']);
+    expect_true(isset(registration_validate([])['errors']['_fields']), 'all empty refused');
+    expect_true(isset(registration_validate(['official_document_number' => '  '])['errors']['_fields']));
+});
+test(DU, 'registration fields: length limits and control characters are refused', function () {
+    expect_true(isset(registration_validate(['official_document_number' => str_repeat('1', 101)])['errors']['official_document_number']));
+    expect_true(isset(registration_validate(['register_series_year' => str_repeat('1', 21)])['errors']['register_series_year']));
+    expect_true(isset(registration_validate(['register_book_number' => "7\x07"])['errors']['register_book_number']));
+    expect_same([], registration_validate(['official_document_number' => str_repeat('1', 100)])['errors']);
+});
+test(DU, 'code check: no curly quote directly after a variable name in the PHP code (PHP would read it as part of the name)', function () {
+    $root = realpath(__DIR__ . '/../..');
+    $bad = [];
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));
+    foreach ($it as $f) {
+        $path = str_replace('\\', '/', $f->getPathname());
+        if (!str_ends_with($path, '.php') || str_contains($path, '/tests/') || str_contains($path, '/storage/')) { continue; }
+        if (preg_match('/(?<![{\w])\$[a-zA-Z_]\w*[\x{201C}\x{201D}\x{2018}\x{2019}]/u', file_get_contents($path), $m)) { $bad[] = substr($path, strlen($root)) . ' near ' . $m[0]; }
+    }
+    expect_same([], $bad);
+});

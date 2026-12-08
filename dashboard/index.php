@@ -55,14 +55,14 @@ require __DIR__ . '/../includes/header.php';
   </div>
   <div>
     <div class="panel full-height">
-      <div class="panel__head"><h2><?= is_attorney($user) ? 'Documents to review' : 'Documents needing work' ?></h2></div>
+      <div class="panel__head"><h2><?= is_attorney($user) ? 'Documents needing your action' : 'Documents needing work' ?></h2></div>
       <?php if (!$attention): ?>
-        <div class="panel__empty"><?= is_attorney($user) ? 'Nothing is waiting for review.' : 'No drafts or revisions are pending.' ?></div>
+        <div class="panel__empty"><?= is_attorney($user) ? 'Nothing is waiting for review or signing confirmation.' : 'No drafts, revisions or approved documents are waiting.' ?></div>
       <?php else: ?>
       <ul class="list">
         <?php foreach ($attention as $d): ?>
           <li class="list__item px-3 py-3">
-            <div class="flex justify-between gap-2"><a class="semibold" href="<?= e(url((is_attorney($user) ? 'documents/review.php?id=' : 'documents/view.php?id=') . (int)$d['request_document_id'])) ?>"><?= e($d['document_title']) ?></a><?= document_status_badge($d['document_status']) ?></div>
+            <div class="flex justify-between gap-2"><a class="semibold" href="<?= e(url((is_attorney($user) ? ($d['document_status'] === 'awaiting_wet_ink_signature' ? 'documents/signing.php?id=' : 'documents/review.php?id=') : 'documents/view.php?id=') . (int)$d['request_document_id'])) ?>"><?= e($d['document_title']) ?></a><?= document_status_badge($d['document_status']) ?></div>
             <small class="muted"><?= e($d['type_name']) ?> · Request #<?= (int)$d['request_id'] ?> · updated <?= e(fmt_dt($d['updated_at'])) ?></small>
           </li>
         <?php endforeach; ?>

@@ -57,8 +57,11 @@ Tell me if any should work differently.
 8. An approved document is **locked**. Changes after approval are not possible yet.
 9. Cancelling a document that was submitted or approved is still allowed; its versions and reviews are kept.
 
-## 6. Back up the files too
+## 6. If the test "sample data: the three sample version files match..." fails
+That test is protecting the exact copies. It fails when one of the three sample files was edited after it was saved, for example in the optional tamper test and not restored exactly. It now names the file. **Fix:** extract the ZIP somewhere else and copy the original file (for example `storage\private\versions\doc-3\v1.html`) back over the changed one. Do **not** change the checksum in the database to "make it pass": that would hide exactly the kind of change this check exists to catch. Nothing else is affected: only that one version page shows the red Integrity warning until the file is restored.
+
+## 7. Back up the files too
 Version snapshots are real files. To back up the system, copy **both** the database and the `storage\private` folder.
 
-## 7. Next: Module 6 — Print, sign and register
+## 8. Next: Module 6 — Print, sign and register
 Print only the approved version (every attempt recorded), record the signatories and the Attorney's confirmation of wet-ink signing, and enter the notarial registration numbers by hand.
