@@ -205,7 +205,6 @@ test(SI, 'registration is locked once the request is completed or cancelled', fu
 });
 test(SI, 'the whole path: draft, submit, approve, print, sign, register, complete the request', function () {
     sandboxed_versions(function (PDO $pdo) {
-        $pdo->exec('UPDATE document_types SET requires_registration = 1 WHERE document_type_id = 1');
         $rid = new_request($pdo);
         $id = printed_doc($pdo, $rid);
         document_signatory_add($pdo, $id, first_party($pdo, $id), '', 'Affiant', '1', TEST_USER);
@@ -213,8 +212,7 @@ test(SI, 'the whole path: draft, submit, approve, print, sign, register, complet
         expect_same(1, count($blockers)); expect_true(str_contains($blockers[0], 'not signed'), 'unsigned blocks completion');
         document_signing_confirm($pdo, $id, (int)document_signatories_list($pdo, $id)[0]['document_signatory_id'], today_local(), ATTORNEY);
         expect_same('signed_executed', status_of($pdo, $id));
-        $blockers = request_completion_blockers($pdo, $rid);
-        expect_same(1, count($blockers)); expect_true(str_contains($blockers[0], 'registration'), 'signed but not registered still blocks');
+        expect_same([], request_completion_blockers($pdo, $rid), 'registration is optional for completion');
         document_registration_save($pdo, $id, ['official_document_number' => '3001', 'register_series_year' => '2026'], TEST_USER);
         expect_same([], request_completion_blockers($pdo, $rid));
         request_complete($pdo, $rid, TEST_USER);

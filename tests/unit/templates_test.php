@@ -15,12 +15,10 @@ test(TU, 'note: optional, trimmed, limited to 1000 characters', function () {
     expect_same(null, template_check_note('   ')); expect_same(null, template_check_note(null)); expect_same('Added clause', template_check_note(' Added clause '));
     expect_true(violation(fn() => template_check_note(str_repeat('n', 1001))) !== '');
 });
-test(TU, 'document type form: name required, registration choice is "", 0 or 1', function () {
-    expect_same(['Contract', null], document_type_clean(' Contract ', ''));
-    expect_same(['Contract', 1], document_type_clean('Contract', '1')); expect_same(['Contract', 0], document_type_clean('Contract', '0'));
-    expect_true(violation(fn() => document_type_clean('   ', '')) !== '', 'empty name');
-    expect_true(violation(fn() => document_type_clean(str_repeat('x', 101), '')) !== '', 'long name');
-    expect_true(str_contains(violation(fn() => document_type_clean('X', 'yes')), 'Choose whether'), 'unknown choice');
+test(TU, 'document type form: name required and cleaned', function () {
+    expect_same('Contract', document_type_clean(' Contract '));
+    expect_true(violation(fn() => document_type_clean('   ')) !== '', 'empty name');
+    expect_true(violation(fn() => document_type_clean(str_repeat('x', 101))) !== '', 'long name');
 });
 test(TU, 'import: an .html file keeps basic formatting and loses scripts, links, images and styles', function () {
     $out = template_import_content('<h1>Title</h1><p onclick="x()">Hello <b>there</b></p><script>alert(1)</script><img src=x onerror=alert(2)><a href="javascript:alert(3)">link</a>', 'form.html');

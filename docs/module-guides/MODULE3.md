@@ -65,7 +65,7 @@ Sign in as `staff1.dev` (or the attorney). Both roles can do everything in this 
 Please read these. Tell me if any should work differently.
 1. A request must have **at least one client**, and the last client cannot be removed.
 2. The request date cannot be in the future.
-3. **Completion:** every document marked "required" and not cancelled must be signed (executed). If its document type says registration is required, the registration must be recorded. A request with **no** required documents can be completed. Optional documents do not block completion.
+3. **Completion:** every document marked "required" and not cancelled must be signed (executed). Notarial registration is recorded separately and does not block request completion. A request with **no** required documents can be completed. Optional documents do not block completion.
 4. **Cancelling** a request also cancels its **unsigned** documents (with a history entry on each). Signed documents are left alone. The reason is optional.
 5. Both Office Staff and the Managing Attorney can complete and cancel.
 6. Removing a client from an open request deletes that link (logged in the activity log). It is refused if the client is a document signatory.

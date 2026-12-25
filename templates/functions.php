@@ -209,7 +209,7 @@ function template_set_status(PDO $pdo, int $templateId, string $status, int $use
 // ---------------------------------------------------------------- document types
 function document_types_admin_list(PDO $pdo): array
 {
-    return $pdo->query('SELECT dt.document_type_id, dt.type_name, dt.requires_registration, dt.is_active, dt.created_at,
+    return $pdo->query('SELECT dt.document_type_id, dt.type_name, dt.is_active, dt.created_at,
                                (SELECT COUNT(*) FROM templates t WHERE t.document_type_id = dt.document_type_id) AS template_count,
                                (SELECT COUNT(*) FROM request_documents d WHERE d.document_type_id = dt.document_type_id) AS document_count
                           FROM document_types dt ORDER BY dt.is_active DESC, dt.type_name')->fetchAll();
@@ -221,40 +221,39 @@ function document_type_find(PDO $pdo, int $id): ?array
     return $stmt->fetch() ?: null;
 }
 
-function document_type_clean(string $name, string $requires): array
+function document_type_clean(string $name): string
 {
     $name = template_clean_name($name);
     if ($name === '') { throw new RuleViolation('Enter the document type name.'); }
     if (mb_strlen($name) > DOCTYPE_NAME_MAX || preg_match('/[\x00-\x1F\x7F]/', $name)) { throw new RuleViolation('The name is too long (maximum ' . DOCTYPE_NAME_MAX . ' characters) or has invalid characters.'); }
-    if (!in_array($requires, ['', '0', '1'], true)) { throw new RuleViolation('Choose whether registration is required, not required, or not decided.'); }
-    return [$name, $requires === '' ? null : (int)$requires];
+    return $name;
 }
 
-function document_type_create(PDO $pdo, string $name, string $requires, int $userId): int
+function document_type_create(PDO $pdo, string $name, int $userId): int
 {
     assert_can($pdo, $userId, 'template.manage');
-    [$name, $req] = document_type_clean($name, $requires);
-    return in_transaction($pdo, function () use ($pdo, $name, $req, $userId) {
+    $name = document_type_clean($name);
+    return in_transaction($pdo, function () use ($pdo, $name, $userId) {
         $dup = $pdo->prepare('SELECT COUNT(*) FROM document_types WHERE type_name = ?'); $dup->execute([$name]);
         if ((int)$dup->fetchColumn() > 0) { throw new RuleViolation('A document type named “' . $name . '” already exists.'); }
-        $pdo->prepare('INSERT INTO document_types (type_name, requires_registration, is_active) VALUES (?, ?, 1)')->execute([$name, $req]);
+        $pdo->prepare('INSERT INTO document_types (type_name, is_active) VALUES (?, 1)')->execute([$name]);
         $id = (int)$pdo->lastInsertId();
         log_activity($pdo, $userId, 'document_type.created', "Document type #$id “{$name}” created", 'document_types', $id);
         return $id;
     });
 }
 
-/** Rename a type, say whether registration is required (this affects whether an open request can be completed), or switch it on/off for NEW work. */
-function document_type_update(PDO $pdo, int $id, string $name, string $requires, bool $isActive, int $userId): void
+/** Rename a type or switch it on/off for NEW work. */
+function document_type_update(PDO $pdo, int $id, string $name, bool $isActive, int $userId): void
 {
     assert_can($pdo, $userId, 'template.manage');
-    [$name, $req] = document_type_clean($name, $requires);
-    in_transaction($pdo, function () use ($pdo, $id, $name, $req, $isActive, $userId) {
+    $name = document_type_clean($name);
+    in_transaction($pdo, function () use ($pdo, $id, $name, $isActive, $userId) {
         $stmt = $pdo->prepare('SELECT type_name FROM document_types WHERE document_type_id = ? FOR UPDATE'); $stmt->execute([$id]);
         if ($stmt->fetchColumn() === false) { throw new RuleViolation('The document type does not exist.'); }
         $dup = $pdo->prepare('SELECT COUNT(*) FROM document_types WHERE type_name = ? AND document_type_id <> ?'); $dup->execute([$name, $id]);
         if ((int)$dup->fetchColumn() > 0) { throw new RuleViolation('A document type named “' . $name . '” already exists.'); }
-        $pdo->prepare('UPDATE document_types SET type_name = ?, requires_registration = ?, is_active = ? WHERE document_type_id = ?')->execute([$name, $req, $isActive ? 1 : 0, $id]);
+        $pdo->prepare('UPDATE document_types SET type_name = ?, is_active = ? WHERE document_type_id = ?')->execute([$name, $isActive ? 1 : 0, $id]);
         log_activity($pdo, $userId, 'document_type.updated', "Document type #$id changed", 'document_types', $id);
     });
 }

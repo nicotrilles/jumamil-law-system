@@ -98,7 +98,7 @@ Tell me if any should work differently.
 4. The **document type cannot be changed** after a template is created.
 5. A new version must **differ** from the previous one; a retired template cannot get a new version until reactivated.
 6. **Only the Managing Attorney** manages templates and document types. Office Staff cannot even open the Templates pages.
-7. "Registration required" for a document type can be **Not decided / Required / Not required**; changing it affects whether **open** requests can be completed.
+7. Document types only control their name and whether they are active for new templates and documents.
 8. Request types are not editable yet (Module 9).
 
 ## 7. Next: Module 9 — Accounts and audit history (Managing Attorney)

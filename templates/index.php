@@ -59,12 +59,11 @@ require __DIR__ . '/../includes/header.php';
   <?php endif; ?>
 </div>
 <?php else: ?>
-<div class="alert alert--neutral">A document type is the kind of document (Affidavit, Deed of Sale…). <strong>Registration required</strong> is used when a request is completed: a signed document of a type that requires registration must have its notarial registration recorded first. Types that are switched off cannot be chosen for new templates or documents.</div>
+<div class="alert alert--neutral">A document type is the kind of document (Affidavit, Deed of Sale…). Types that are switched off cannot be chosen for new templates or documents.</div>
 <div class="panel"><div class="table-wrap"><table class="table table--hover">
-  <thead><tr><th>Document type</th><th>Registration</th><th class="text-center">Templates</th><th class="text-center">Documents</th><th>Status</th><th class="text-right">Actions</th></tr></thead><tbody>
+  <thead><tr><th>Document type</th><th class="text-center">Templates</th><th class="text-center">Documents</th><th>Status</th><th class="text-right">Actions</th></tr></thead><tbody>
   <?php foreach ($types as $t): ?>
     <tr><td class="semibold"><?= e($t['type_name']) ?></td>
-        <td><?= $t['requires_registration'] === null ? '<span class="muted">Not decided</span>' : ((int)$t['requires_registration'] === 1 ? 'Required' : 'Not required') ?></td>
         <td class="text-center"><?= (int)$t['template_count'] ?></td><td class="text-center"><?= (int)$t['document_count'] ?></td>
         <td><?= (int)$t['is_active'] === 1 ? '<span class="badge badge--success">Active</span>' : '<span class="badge badge--secondary">Switched off</span>' ?></td>
         <td class="text-right"><a class="btn btn--sm btn--secondary" href="<?= e(url('templates/type_form.php?id=' . (int)$t['document_type_id'])) ?>">Edit</a></td></tr>
