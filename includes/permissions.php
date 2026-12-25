@@ -22,6 +22,7 @@ const PERMISSION_ROLES = [
     'registration.manage'      => [ROLE_STAFF],       // type in / correct the notarial registration
     'archive.manage'           => [ROLE_STAFF],       // upload scans, link pages to documents, replace an archive, type archive details
     'archive.verify'           => [ROLE_ATTORNEY],    // verify archive details against the scan
+    'template.manage'          => [ROLE_ATTORNEY],    // create templates, add template versions, retire them, manage document types
 ];
 
 function can(?array $user, string $permission): bool

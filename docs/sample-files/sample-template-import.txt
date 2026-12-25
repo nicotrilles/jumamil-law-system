@@ -1,0 +1,5 @@
+SAMPLE TEXT TEMPLATE
+This text came from a .txt file.
+A second line in the same paragraph.
+
+A new paragraph. <b>Tags</b> typed in a .txt file are shown as plain text.

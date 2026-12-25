@@ -64,25 +64,7 @@ require __DIR__ . '/../includes/header.php';
   <input type="hidden" name="loaded_at" value="<?= e($loadedAt) ?>">
   <input type="hidden" name="content" id="content-field" value="">
   <div class="panel">
-    <div class="editor__toolbar" role="toolbar" aria-label="Formatting">
-      <button type="button" class="editor__btn" data-cmd="bold" title="Bold (Ctrl+B)"><strong>B</strong></button>
-      <button type="button" class="editor__btn" data-cmd="italic" title="Italic (Ctrl+I)"><em>I</em></button>
-      <button type="button" class="editor__btn" data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
-      <span class="editor__sep"></span>
-      <button type="button" class="editor__btn" data-cmd="formatBlock" data-value="h2" title="Heading">Heading</button>
-      <button type="button" class="editor__btn" data-cmd="formatBlock" data-value="p" title="Normal paragraph">Paragraph</button>
-      <span class="editor__sep"></span>
-      <button type="button" class="editor__btn" data-cmd="insertUnorderedList" title="Bulleted list">&bull; List</button>
-      <button type="button" class="editor__btn" data-cmd="insertOrderedList" title="Numbered list">1. List</button>
-      <span class="editor__sep"></span>
-      <button type="button" class="editor__btn" data-cmd="justifyLeft" title="Align left">Left</button>
-      <button type="button" class="editor__btn" data-cmd="justifyCenter" title="Center">Center</button>
-      <button type="button" class="editor__btn" data-cmd="justifyFull" title="Justify">Justify</button>
-      <span class="editor__sep"></span>
-      <button type="button" class="editor__btn" data-cmd="undo" title="Undo">Undo</button>
-      <button type="button" class="editor__btn" data-cmd="redo" title="Redo">Redo</button>
-      <button type="button" class="editor__btn" data-cmd="removeFormat" title="Clear formatting">Clear</button>
-    </div>
+    <?= render_editor_toolbar() ?>
     <div class="p-3"><div id="editor" class="paper paper--edit" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Document text"><?= sanitize_html($content) ?></div></div>
     <div class="flex wrap gap-2 items-center panel__foot">
       <button class="btn btn--primary" type="submit" name="after" value="stay">Save draft</button>

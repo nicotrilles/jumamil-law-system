@@ -18,7 +18,7 @@ Pages are identified by a number in the address bar after `id=`. Your numbers ar
 | **REQ** | the number of your test request | Open `jumamil-law-system/requests/`, click your request, look at the address bar: `...requests/view.php?id=`**`7`**. REQ = 7. |
 | **DOC** | the number of your test document | Open `jumamil-law-system/documents/`, click your document (or open it from its request): `...documents/view.php?id=`**`134`**. DOC = 134. |
 
-When a step says `jumamil-law-system/documents/view.php?id=DOC`, replace **DOC** with your number. The same idea applies to **SCAN** (the number of a scan) and **ARCH** (the number of an archive record): you write them down when a step tells you to.
+When a step says `jumamil-law-system/documents/view.php?id=DOC`, replace **DOC** with your number. The same idea applies to **TPL** (the number of a template), **VER** (a template version) and **SCAN** (the number of a scan) and **ARCH** (the number of an archive record): you write them down when a step tells you to.
 The sample records have fixed numbers: for example **document 4** is a fully signed and registered sample, and **request 3** is a completed sample.
 
 ## 3. Who to sign in as
@@ -54,6 +54,11 @@ Password for all: `DevPass#2026`.
 | An archive record (details, verify) | `jumamil-law-system/archive/view.php?id=ARCH` | everyone (verify: Attorney) |
 | Type or correct archive details | `jumamil-law-system/archive/metadata.php?id=ARCH` | Office Staff |
 | Replace an archive (rescan) | `jumamil-law-system/archive/replace.php?id=ARCH` | Office Staff |
+| Templates (Attorney only): list and document types | `jumamil-law-system/templates/` · `templates/?tab=types` | Attorney |
+| A template and its versions | `jumamil-law-system/templates/view.php?id=TPL` | Attorney |
+| Create a template / add a version | `jumamil-law-system/templates/form.php` · `templates/new_version.php?id=TPL` | Attorney |
+| An exact copy of one template version | `jumamil-law-system/templates/version.php?id=VER` | Attorney |
+| Rename a template / add or edit a document type | `jumamil-law-system/templates/edit.php?id=TPL` · `templates/type_form.php?id=TYPE` | Attorney |
 | Automated tests | `jumamil-law-system/tests/run.php` | everyone (development only) |
 
 ## 5. Checking the database in phpMyAdmin
@@ -71,6 +76,7 @@ Tables the modules write to:
 | Submit and review | `document_versions`, `version_files`, `document_reviews` |
 | Print, sign, register | `document_prints`, `document_signatories`, `document_executions`, `document_registrations`, `registration_changes` |
 | Scans and archive | `scanned_files`, `archived_documents`, `archive_metadata`, `archive_metadata_changes` |
+| Templates | `templates`, `template_versions`, `document_types` |
 | Everything | `activity_logs` (important actions) |
 
 ## 6. If a step does not match

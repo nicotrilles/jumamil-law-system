@@ -62,7 +62,7 @@ require __DIR__ . '/../includes/header.php';
   <div class="page-header__actions"><a class="btn btn--secondary" href="<?= e(url('documents/view.php?id=' . $id)) ?>">Back to document</a></div>
 </div>
 
-<div class="alert alert--neutral"><strong>How signing works.</strong> 1) The Managing Attorney approves a version. 2) It is printed. 3) Each person signs the paper in <strong>wet ink</strong>. 4) The Managing Attorney records the real signing date for each signatory here. When every <em>required</em> signatory is confirmed, the document becomes <strong>Signed (executed)</strong>.</div>
+<div class="alert alert--neutral"><strong>How signing works.</strong> 1) The Managing Attorney approves a version. 2) It is printed. 3) Each person signs the paper in <strong>wet ink</strong>. 4) The Managing Attorney records the real signing date for each signatory here. Signatories marked <strong>Required for execution</strong> must all be confirmed before the document becomes <strong>Signed (executed)</strong>. Signatories marked <strong>Optional</strong> are still recorded, but they do not prevent execution by themselves.</div>
 <?php if ($signBlock !== null): ?><div class="alert alert--info"><?= icon('lock') ?> <?= e($signBlock) ?></div>
 <?php elseif (!is_attorney($user)): ?><div class="alert alert--info">Only the Managing Attorney confirms that a document was signed.</div><?php endif; ?>
 <?php if (!$canList): ?><div class="alert alert--info">Only Office Staff list the signatories. You can confirm signing here.</div><?php endif; ?>
@@ -74,12 +74,12 @@ require __DIR__ . '/../includes/header.php';
       <div class="panel__empty">No signatories yet. Add at least one <strong>required</strong> signatory: a document becomes signed only when every required signatory has been confirmed.</div>
     <?php else: ?>
     <div class="table-wrap"><table class="table">
-      <thead><tr><th>Name</th><th>Capacity</th><th>Must sign</th><th>Signing</th><th class="text-right">Action</th></tr></thead><tbody>
+      <thead><tr><th>Name</th><th>Capacity</th><th>Execution role</th><th>Signing</th><th class="text-right">Action</th></tr></thead><tbody>
       <?php foreach ($signatories as $s): $signed = $s['actual_signed_date'] !== null; ?>
         <tr>
           <td class="semibold"><?= e($s['signatory_name']) ?><?= $s['client_name'] ? ' <span class="muted small">(client)</span>' : '' ?></td>
           <td><?= e($s['capacity'] ?? '—') ?></td>
-          <td><?= (int)$s['is_required'] === 1 ? 'Required' : 'Optional' ?></td>
+          <td><?= (int)$s['is_required'] === 1 ? 'Required for execution' : 'Optional' ?></td>
           <td><?php if ($signed): ?><span class="badge badge--success">Signed <?= e(fmt_date($s['actual_signed_date'])) ?></span>
               <div class="small muted">Confirmed by <?= e($s['confirmed_by_name']) ?>, recorded <?= e(fmt_dt($s['recorded_at'])) ?></div>
               <?php else: ?><span class="badge badge--secondary">Not confirmed</span><?php endif; ?></td>
@@ -116,9 +116,9 @@ require __DIR__ . '/../includes/header.php';
         </select><div class="field__help">Clients of this request can be chosen from the list.</div></div>
       <div class="field"><label class="label" for="signatory_name">Name</label><input class="input" id="signatory_name" name="signatory_name" maxlength="<?= SIGNATORY_NAME_MAX ?>"><div class="field__help">Leave empty to use the chosen client’s name.</div></div>
       <div class="field"><label class="label" for="capacity">Capacity (optional)</label><input class="input" id="capacity" name="capacity" maxlength="<?= SIGNATORY_CAPACITY_MAX ?>" placeholder="e.g. seller, representative"></div>
-      <fieldset class="fieldset"><legend class="fieldset__legend">Must this person sign? <span class="required">*</span></legend>
-        <div class="choice"><input class="choice__input" type="radio" name="is_required" id="rq1" value="1"><label class="choice__label" for="rq1">Required</label></div>
-        <div class="choice"><input class="choice__input" type="radio" name="is_required" id="rq0" value="0"><label class="choice__label" for="rq0">Optional</label></div></fieldset>
+      <fieldset class="fieldset"><legend class="fieldset__legend">Is this person required for document execution? <span class="required">*</span></legend>
+        <div class="choice"><input class="choice__input" type="radio" name="is_required" id="rq1" value="1"><label class="choice__label" for="rq1">Required for execution — their signing is mandatory</label></div>
+        <div class="choice"><input class="choice__input" type="radio" name="is_required" id="rq0" value="0"><label class="choice__label" for="rq0">Optional — their signing is recorded but does not affect execution</label></div></fieldset>
       <button class="btn btn--primary" type="submit">Add signatory</button>
     </form>
     <?php endif; ?>

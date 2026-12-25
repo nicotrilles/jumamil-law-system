@@ -18,7 +18,11 @@ There are two accounts types. **Office Staff** process the work. The **Managing 
 | **Scans and archive**: upload scans, link pages, replace an archive, type archive details | ✅ | ❌ (can see and open everything) |
 | **Verify archive details** against the scan | ❌ | ✅ |
 | Dashboard | work to do: drafts, revisions, ready to print, ready to archive | decisions to make: reviews, signing confirmations; recent activity |
-| Templates, Audit history, Accounts (coming later) | ❌ | ✅ |
+| **Templates**: list, view versions, create, add a version, retire/reactivate, rename | ❌ (the menu item is hidden; the pages show "Access denied") | ✅ |
+| **Document types**: add, rename, switch on/off, set "registration required" | ❌ | ✅ |
+| Audit history, Accounts (coming later) | ❌ | ✅ |
+
+Staff still **use** templates: when they add a document they choose from the active templates, and the document starts from the newest version.
 
 **Why this split?** The people who prepare the documents are never the people who approve them. That is also why the Attorney cannot submit a document: a document the Attorney submitted could never be approved by anyone else, and the request could never be completed.
 

@@ -49,8 +49,8 @@ Back on `jumamil-law-system/documents/print.php?id=DOC`
 
 ### Part B — Signatories (Office Staff · staff1.dev)
 Go to `jumamil-law-system/documents/signing.php?id=DOC`
-- [x] In **"Add a signatory"** choose a client of the request in "Who signs", leave Name empty (the name fills in by itself), write a capacity, choose **Required**, press **Add signatory**. Try again without choosing Required/Optional: it is refused.
-- [x] Add a second person as **Optional**. Adding the same name again is refused. Add a third and press its **Remove** to see removal work.
+- [x] In **"Add a signatory"** choose a client of the request in "Who signs", leave Name empty (the name fills in by itself), write a capacity, choose **Required for execution**, press **Add signatory**. Try again without choosing a required or optional role: it is refused.
+- [x] Add a second person as **Optional** (recorded signing that does not affect execution). Adding the same name again is refused. Add a third and press **Remove** to see removal work.
 - [x] As staff there is **no "Confirm signed" button**, and a blue message says only the Attorney confirms.
 
 ### Part C — Confirm signing (Managing Attorney · attorney.dev)
@@ -59,8 +59,8 @@ Go to `jumamil-law-system/dashboard/`
 
 On `jumamil-law-system/documents/signing.php?id=DOC`
 - [x] Each signatory has a date field and **Confirm signed**. Enter a **future** date and press it: refused.
-- [x] Confirm the **Optional** signatory with a real date: the document is **not** signed yet.
-- [x] Confirm the **Required** signatory: a green message says the document is now **signed (executed)**.
+- [x] Confirm the **Optional** signatory with a real date: the document is **not** signed yet unless all required signatories have also signed.
+- [x] Confirm the **Required for execution** signatory: once every required signatory is confirmed, the document becomes **signed (executed)**.
 
 Check in phpMyAdmin → table `document_executions` → Browse
 - [x] One row per confirmation: `actual_signed_date` (the date you typed), `confirmed_by` (the Attorney's id), and `recorded_at` (the real time you pressed the button, separate from the signing date).
@@ -99,7 +99,7 @@ Go to `jumamil-law-system/requests/view.php?id=REQ`
 Tell me if any should work differently.
 1. Each print is **two records**: "attempted" when you press Print, then "succeeded" or "failed" when you say how it went. The final list of outcomes is still undecided (question A24). "Succeeded" is the user's own confirmation.
 2. Only a **successful** print moves the document to "Awaiting wet-ink signature". Reprinting is allowed until the document is signed.
-3. Only Office Staff add and remove signatories (until signing is confirmed). "Required or optional" is asked every time, with no default.
+3. Only Office Staff add and remove signatories (until signing is confirmed). The Office Staff must choose whether the person is required for document execution or optional; there is no default.
 4. **Only the Managing Attorney** confirms signing, only **after a successful print**, with a real date that is not in the future.
 5. The document becomes **Signed** when **every required signatory is confirmed** and there is **at least one** required signatory. A document with only optional signatories never becomes signed by itself.
 6. A **wrongly recorded signing cannot be corrected** yet (question A13). Handling that needs a decision.

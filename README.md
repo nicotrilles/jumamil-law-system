@@ -1,7 +1,7 @@
 # Jumamil Law System
 
 PHP 8.3 + MySQL/MariaDB (XAMPP). Plain PHP files, PDO, and our own component-based CSS. No Composer and no CSS framework.
-Finished so far: sign-in and roles, Clients, Requests, Documents (drafts), Submit and review (versions), Print, sign and register, Scans and archive. Next: Module 8 (templates) and Module 9 (accounts and audit history).
+Finished so far: sign-in and roles, Clients, Requests, Documents (drafts), Submit and review (versions), Print, sign and register, Scans and archive, Templates. Next: Module 9 (accounts and audit history).
 
 ## 1. Install or upgrade
 
@@ -34,6 +34,8 @@ jumamil-law-system/
 │                          functions.php (ALL request database functions)
 ├─ archive/                index.php (tabs)  upload.php  scan.php  file.php (shows a scan)  link.php  view.php  metadata.php  replace.php  action.php
 │                          functions.php (ALL scan and archive database functions)
+├─ templates/              index.php (tabs: Templates · Document types)  form.php  view.php  version.php  new_version.php  edit.php  type_form.php  action.php
+│                          functions.php (ALL template and document-type database functions)
 ├─ documents/              index.php  form.php  view.php  edit.php  action.php
 │                          review.php  version.php  (Module 5)
 │                          print.php  signing.php  registration.php  (Module 6)
@@ -86,7 +88,7 @@ To add a new component: create `components/mything.css` and add one `@import` li
 ## 5. Run the tests and click-through checks
 New to testing? Read `docs/HOW_TO_TEST.md` first: it explains the checklists, your REQ/DOC numbers, who to sign in as, a map of every page address, and how to check the database in phpMyAdmin.
 
-Open <http://localhost/jumamil-law-system/tests/run.php>. Expected: **195 of 195 passed**. (Anything the tests create is rolled back.)
+Open <http://localhost/jumamil-law-system/tests/run.php>. Expected: **217 of 217 passed**. When you open this page in the browser it also opens every page of the system as staff and as the Attorney (the "Smoke" tests) and fails if any page shows a PHP error. (Anything the tests create is rolled back.)
 
 ## 6. Sample accounts (development only)
 Password for all: `DevPass#2026`. `attorney.dev` (Managing Attorney), `staff1.dev` and `staff2.dev` (Office Staff), `former.dev` (inactive).
