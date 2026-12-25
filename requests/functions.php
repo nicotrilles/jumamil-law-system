@@ -279,21 +279,18 @@ function request_remove_party(PDO $pdo, int $requestId, int $requestClientId, in
 /**
  * Why this request cannot be completed yet (empty list = it can).
  * PROVISIONAL rule (owner details still open, BR-REQ-08 / A16): every document that is marked "required"
- * and not cancelled must be signed (executed), and if its document type requires registration, a registration record must exist.
+ * and not cancelled must be signed (executed). Optional documents do not block completion.
  */
 function request_completion_blockers(PDO $pdo, int $requestId): array
 {
-    $stmt = $pdo->prepare('SELECT d.document_title, d.document_status, dt.requires_registration,
-                                  (SELECT COUNT(*) FROM document_registrations g WHERE g.request_document_id = d.request_document_id) AS has_registration
-                             FROM request_documents d JOIN document_types dt ON dt.document_type_id = d.document_type_id
+    $stmt = $pdo->prepare('SELECT d.document_title, d.document_status
+                             FROM request_documents d
                             WHERE d.request_id = ? AND d.completion_required = 1 AND d.document_status <> ? ORDER BY d.request_document_id');
     $stmt->execute([$requestId, 'cancelled']);
     $blockers = [];
     foreach ($stmt->fetchAll() as $d) {
         if ($d['document_status'] !== 'signed_executed') {
             $blockers[] = '“' . $d['document_title'] . '” is not signed yet (' . (DOCUMENT_STATUS_LABELS[$d['document_status']][0] ?? $d['document_status']) . ').';
-        } elseif ((int)$d['requires_registration'] === 1 && (int)$d['has_registration'] === 0) {
-            $blockers[] = '“' . $d['document_title'] . '” needs its notarial registration recorded.';
         }
     }
     return $blockers;

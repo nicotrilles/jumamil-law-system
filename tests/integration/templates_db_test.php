@@ -130,32 +130,28 @@ test(TI, 'a template version file that was changed afterwards is detected: it ca
         expect_true(str_contains(violation(fn() => document_create($pdo, new_request($pdo), $tid, 'X', 1, TEST_USER)), 'checksum'), 'and no document can be created from it');
     });
 });
-test(TI, 'document types: create, unique name, three-way registration choice, rename, switch off', function () {
+test(TI, 'document types: create, unique name, rename, switch off', function () {
     sandboxed_templates(function (PDO $pdo) {
-        $id = document_type_create($pdo, '  ZZ Contract ', '', ATTY);
-        $t = document_type_find($pdo, $id); expect_same('ZZ Contract', $t['type_name']); expect_same(null, $t['requires_registration'], 'not decided'); expect_same(1, (int)$t['is_active']);
-        expect_true(str_contains(violation(fn() => document_type_create($pdo, 'zz contract', '1', ATTY)), 'already exists'));
-        document_type_update($pdo, $id, 'ZZ Contract Renamed', '1', true, ATTY); expect_same(1, (int)document_type_find($pdo, $id)['requires_registration']);
-        document_type_update($pdo, $id, 'ZZ Contract Renamed', '0', true, ATTY); expect_same(0, (int)document_type_find($pdo, $id)['requires_registration']);
-        document_type_update($pdo, $id, 'ZZ Contract Renamed', '', true, ATTY);   expect_same(null, document_type_find($pdo, $id)['requires_registration']);
-        expect_true(str_contains(violation(fn() => document_type_update($pdo, $id, 'Affidavit', '', true, ATTY)), 'already exists'), 'cannot take another type\'s name');
+        $id = document_type_create($pdo, '  ZZ Contract ', ATTY);
+        $t = document_type_find($pdo, $id); expect_same('ZZ Contract', $t['type_name']); expect_same(1, (int)$t['is_active']);
+        expect_true(str_contains(violation(fn() => document_type_create($pdo, 'zz contract', ATTY)), 'already exists'));
+        document_type_update($pdo, $id, 'ZZ Contract Renamed', true, ATTY);
+        expect_true(str_contains(violation(fn() => document_type_update($pdo, $id, 'Affidavit', true, ATTY)), 'already exists'), 'cannot take another type\'s name');
         $tid = template_create($pdo, 'ZZ Under Contract', $id, null, '<p>x</p>', null, ATTY);
         expect_true(in_array($tid, tpl_ids($pdo), true));
-        document_type_update($pdo, $id, 'ZZ Contract Renamed', '', false, ATTY);
+        document_type_update($pdo, $id, 'ZZ Contract Renamed', false, ATTY);
         expect_true(!in_array($tid, tpl_ids($pdo), true), 'a template of a switched-off type is not offered for new documents');
         expect_true(str_contains(violation(fn() => template_create($pdo, 'ZZ More', $id, null, '<p>x</p>', null, ATTY)), 'switched off'));
         $row = array_column(document_types_admin_list($pdo), null, 'document_type_id')[$id];
         expect_same(1, (int)$row['template_count']); expect_same(0, (int)$row['document_count']);
     });
 });
-test(TI, 'switching "registration required" on makes an unregistered signed document block the request until it is registered', function () {
+test(TI, 'legacy document-type registration settings do not block request completion', function () {
     sandboxed_templates(function (PDO $pdo) {
         $rid = new_request($pdo); $doc = signed_doc($pdo, $rid);
-        expect_same([], request_completion_blockers($pdo, $rid), 'type not decided: no check');
-        document_type_update($pdo, 1, 'Affidavit', '1', true, ATTY);
-        $b = request_completion_blockers($pdo, $rid); expect_same(1, count($b)); expect_true(str_contains($b[0], 'registration'));
-        document_registration_save($pdo, $doc, ['official_document_number' => 'ZZ-TYPE'], TEST_USER);
-        expect_same([], request_completion_blockers($pdo, $rid));
+        $pdo->exec('UPDATE document_types SET requires_registration = 1 WHERE document_type_id = 1');
+        expect_same([], request_completion_blockers($pdo, $rid), 'legacy setting has no effect');
+        expect_true($doc > 0);
     });
 });
 test(TI, 'search and counts: by name, category and type; active/retired filter; documents per template', function () {
@@ -179,8 +175,8 @@ test(TI, 'only the Managing Attorney manages templates and document types; Offic
             'template_add_version' => fn() => template_add_version($pdo, $tid, '<p>y</p>', null, $S),
             'template_update_details' => fn() => template_update_details($pdo, $tid, 'Renamed', null, $S),
             'template_set_status' => fn() => template_set_status($pdo, $tid, 'retired', $S),
-            'document_type_create' => fn() => document_type_create($pdo, 'ZZ New', '', $S),
-            'document_type_update' => fn() => document_type_update($pdo, 1, 'Affidavit', '1', true, $S),
+            'document_type_create' => fn() => document_type_create($pdo, 'ZZ New', $S),
+            'document_type_update' => fn() => document_type_update($pdo, 1, 'Affidavit', true, $S),
         ] as $name => $fn) { expect_true(str_contains(violation($fn), 'Only the Managing Attorney'), "$name must refuse Office Staff"); }
         expect_same($before, [(int)$pdo->query('SELECT COUNT(*) FROM templates')->fetchColumn(), (int)$pdo->query('SELECT COUNT(*) FROM template_versions')->fetchColumn(), (int)$pdo->query('SELECT COUNT(*) FROM document_types')->fetchColumn()]);
         expect_same('active', template_find($pdo, $tid)['template_status']); expect_same('ZZ Staff Test', template_find($pdo, $tid)['template_name']);

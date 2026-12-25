@@ -39,9 +39,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($block !== null) { $errors['_form'] = $block; }
 }
 $changes = $registration ? registration_changes_list($pdo, (int)$registration['registration_id']) : [];
-$needs = $doc['requires_registration'] ?? null;
-$stmt = $pdo->prepare('SELECT requires_registration FROM document_types WHERE document_type_id = ?'); $stmt->execute([$doc['document_type_id']]); $needs = $stmt->fetchColumn();
-
 $pageTitle = 'Registration: ' . $doc['document_title'];
 $activeNav = 'documents';
 require __DIR__ . '/../includes/header.php';
@@ -53,8 +50,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
   <div class="page-header__actions"><a class="btn btn--secondary" href="<?= e(url('documents/view.php?id=' . $id)) ?>">Back to document</a></div>
 </div>
-<div class="alert alert--neutral"><strong>The physical Notarial Register is the official record.</strong> Type in exactly what is written there. The system never generates or guesses these numbers.
-  This document type: registration <?= $needs === null || $needs === false ? '<strong>not decided yet</strong>' : ((int)$needs === 1 ? '<strong>required</strong>' : '<strong>not required</strong>') ?>.</div>
+<div class="alert alert--neutral"><strong>The physical Notarial Register is the official record.</strong> Type in exactly what is written there. The system never generates or guesses these numbers.</div>
 <?php if ($block !== null): ?><div class="alert alert--info"><?= icon('lock') ?> <?= e($block) ?></div><?php endif; ?>
 <?php if (isset($errors['_form'])): ?><div class="alert alert--danger"><?= e($errors['_form']) ?></div><?php endif; ?>
 <?php if (isset($errors['_fields'])): ?><div class="alert alert--danger"><?= e($errors['_fields']) ?></div><?php endif; ?>

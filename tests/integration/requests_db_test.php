@@ -171,22 +171,13 @@ test(RI, 'completion is blocked until required documents are signed (cancelled a
         expect_same([], request_completion_blockers($pdo, $id), 'cancelled document no longer blocks');
     });
 });
-test(RI, 'completion needs registration when the document type requires it', function () {
+test(RI, 'legacy registration requirement does not block request completion', function () {
     sandboxed(function (PDO $pdo) {
         $pdo->exec('UPDATE document_types SET requires_registration = 1 WHERE document_type_id = 2');
         $id = new_request($pdo);
         $doc = new_doc($pdo, $id, 'signed_executed', 1, 2);
-        $b = request_completion_blockers($pdo, $id);
-        expect_same(1, count($b)); expect_true(str_contains($b[0], 'registration'));
-        $pdo->exec("INSERT INTO document_registrations (request_document_id, official_document_number, recorded_by) VALUES ($doc, '555', " . TEST_USER . ')');
         expect_same([], request_completion_blockers($pdo, $id));
-    });
-});
-test(RI, 'a type with unknown registration need (NULL) does not block completion', function () {
-    sandboxed(function (PDO $pdo) {
-        $id = new_request($pdo);
-        new_doc($pdo, $id, 'signed_executed', 1, 2);
-        expect_same([], request_completion_blockers($pdo, $id));
+        expect_true($doc > 0);
     });
 });
 test(RI, 'completing locks the request: history written, every change refused afterwards', function () {

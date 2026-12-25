@@ -19,7 +19,7 @@ There are two accounts types. **Office Staff** process the work. The **Managing 
 | **Verify archive details** against the scan | ❌ | ✅ |
 | Dashboard | work to do: drafts, revisions, ready to print, ready to archive | decisions to make: reviews, signing confirmations; recent activity |
 | **Templates**: list, view versions, create, add a version, retire/reactivate, rename | ❌ (the menu item is hidden; the pages show "Access denied") | ✅ |
-| **Document types**: add, rename, switch on/off, set "registration required" | ❌ | ✅ |
+| **Document types**: add, rename, switch on/off | ❌ | ✅ |
 | Audit history, Accounts (coming later) | ❌ | ✅ |
 
 Staff still **use** templates: when they add a document they choose from the active templates, and the document starts from the newest version.
