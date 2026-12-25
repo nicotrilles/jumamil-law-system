@@ -58,3 +58,18 @@ function render_not_found(string $what, string $backPath, string $backLabel, str
     require __DIR__ . '/footer.php';
     exit;
 }
+
+/** The formatting toolbar of the text editor (used by document drafts and template versions). Needs assets/js/editor.js. */
+function render_editor_toolbar(): string
+{
+    $b = fn(string $cmd, string $label, string $title, string $value = '') =>
+        '<button type="button" class="editor__btn" data-cmd="' . $cmd . '"' . ($value !== '' ? ' data-value="' . $value . '"' : '') . ' title="' . $title . '">' . $label . '</button>';
+    $sep = '<span class="editor__sep"></span>';
+    return '<div class="editor__toolbar" role="toolbar" aria-label="Formatting">'
+        . $b('bold', '<strong>B</strong>', 'Bold (Ctrl+B)') . $b('italic', '<em>I</em>', 'Italic (Ctrl+I)') . $b('underline', '<u>U</u>', 'Underline (Ctrl+U)') . $sep
+        . $b('formatBlock', 'Heading', 'Heading', 'h2') . $b('formatBlock', 'Paragraph', 'Normal paragraph', 'p') . $sep
+        . $b('insertUnorderedList', '&bull; List', 'Bulleted list') . $b('insertOrderedList', '1. List', 'Numbered list') . $sep
+        . $b('justifyLeft', 'Left', 'Align left') . $b('justifyCenter', 'Center', 'Center') . $b('justifyFull', 'Justify', 'Justify') . $sep
+        . $b('undo', 'Undo', 'Undo') . $b('redo', 'Redo', 'Redo') . $b('removeFormat', 'Clear', 'Clear formatting')
+        . '</div>';
+}

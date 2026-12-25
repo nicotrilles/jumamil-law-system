@@ -157,3 +157,25 @@ function search_words(string $query): array
     $words = preg_split('/\s+/u', trim($query), -1, PREG_SPLIT_NO_EMPTY) ?: [];
     return array_map(fn($w) => mb_substr($w, 0, 100), array_slice($words, 0, 5));
 }
+
+// ---------- File helpers (used by scans, template import and anything that shows an uploaded file) ----------
+const UPLOAD_NAME_MAX = 255;
+
+/** A safe name to SHOW for an uploaded file (never used to store it). */
+function clean_upload_name(string $name): string
+{
+    $name = str_replace('\\', '/', $name);
+    $name = basename($name);
+    $name = preg_replace('/[\x00-\x1F\x7F]/u', '', $name) ?? '';
+    $name = trim($name);
+    if (mb_strlen($name) > UPLOAD_NAME_MAX) { $name = mb_substr($name, 0, UPLOAD_NAME_MAX); }
+    return $name !== '' ? $name : 'scan.pdf';
+}
+
+
+function human_size(int $bytes): string
+{
+    if ($bytes >= 1048576) { return number_format($bytes / 1048576, 1) . ' MB'; }
+    if ($bytes >= 1024) { return number_format($bytes / 1024, 0) . ' KB'; }
+    return $bytes . ' bytes';
+}

@@ -11,7 +11,7 @@ function nav_items(): array
         ['key' => 'requests',  'label' => 'Requests',         'icon' => 'folder', 'file' => 'requests/',  'built' => true, 'module' => 3, 'roles' => [ROLE_STAFF, ROLE_ATTORNEY], 'section' => 'WORKSPACE'],
         ['key' => 'documents', 'label' => 'Documents',        'icon' => 'file', 'file' => 'documents/', 'built' => true, 'module' => 4, 'roles' => [ROLE_STAFF, ROLE_ATTORNEY], 'section' => 'WORKSPACE'],
         ['key' => 'archive',   'label' => 'Scans & archive',  'icon' => 'archive',      'file' => 'archive/',   'built' => true, 'module' => 7, 'roles' => [ROLE_STAFF, ROLE_ATTORNEY], 'section' => 'WORKSPACE'],
-        ['key' => 'templates', 'label' => 'Templates',        'icon' => 'templates',        'file' => 'coming_soon.php?m=templates', 'built' => false, 'module' => 8, 'roles' => [ROLE_ATTORNEY], 'section' => 'ADMINISTRATION'],
+        ['key' => 'templates', 'label' => 'Templates',        'icon' => 'templates',        'file' => 'templates/', 'built' => true, 'module' => 8, 'roles' => [ROLE_ATTORNEY], 'section' => 'ADMINISTRATION'],
         ['key' => 'audit',     'label' => 'Audit history',    'icon' => 'clock','file' => 'coming_soon.php?m=audit',     'built' => false, 'module' => 9, 'roles' => [ROLE_ATTORNEY], 'section' => 'ADMINISTRATION'],
         ['key' => 'accounts',  'label' => 'Accounts',         'icon' => 'user-gear',  'file' => 'coming_soon.php?m=accounts',  'built' => false, 'module' => 9, 'roles' => [ROLE_ATTORNEY], 'section' => 'ADMINISTRATION'],
     ];

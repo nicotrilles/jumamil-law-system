@@ -9,22 +9,10 @@ require_once __DIR__ . '/../documents/functions.php';
 
 const SCANS_PER_PAGE = 10;
 const SCAN_MAX_BYTES = 25 * 1024 * 1024;               // 25 MB per scan (screen limit; also check upload_max_filesize in php.ini)
-const SCAN_NAME_MAX = 255;
 const ARCHIVE_META_FIELDS = REGISTRATION_FIELDS;       // Doc. No., Book No., Page No., Series of: same four free-text fields as the register
 const ARCHIVE_REASON_MAX = 1000;
 
 // ---------------------------------------------------------------- small helpers
-/** A safe name to SHOW for an uploaded file (never used to store it). */
-function clean_upload_name(string $name): string
-{
-    $name = str_replace('\\', '/', $name);
-    $name = basename($name);
-    $name = preg_replace('/[\x00-\x1F\x7F]/u', '', $name) ?? '';
-    $name = trim($name);
-    if (mb_strlen($name) > SCAN_NAME_MAX) { $name = mb_substr($name, 0, SCAN_NAME_MAX); }
-    return $name !== '' ? $name : 'scan.pdf';
-}
-
 function looks_like_pdf(string $path): bool
 {
     $h = @fopen($path, 'rb');
@@ -40,13 +28,6 @@ function pdf_page_count(string $path): int
     $data = @file_get_contents($path, false, null, 0, SCAN_MAX_BYTES + 1);
     if ($data === false) { return 0; }
     return preg_match_all('#/Type\s*/Page(?![A-Za-z])#', $data);
-}
-
-function human_size(int $bytes): string
-{
-    if ($bytes >= 1048576) { return number_format($bytes / 1048576, 1) . ' MB'; }
-    if ($bytes >= 1024) { return number_format($bytes / 1024, 0) . ' KB'; }
-    return $bytes . ' bytes';
 }
 
 function archive_status_badge(string $status): string
