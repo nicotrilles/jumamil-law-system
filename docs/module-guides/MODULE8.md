@@ -4,11 +4,11 @@
 > Full address = `http://localhost/` + the path written in each step.
 
 ## 1. Install the update
-Extract `jumamil-law-system-module8.zip` over `C:\xampp\htdocs\jumamil-law-system` and choose "Replace files". If you edited `config/config.php`, do not replace that one file. No database import is needed.
+Extract `jumamil-law-system-module8.zip` over `C:\xampp\htdocs\jumamil-law-system` and choose "Replace files". If you edited `config/config.php`, do not replace that one file. Then run `composer install --no-dev` from `C:\xampp\htdocs\jumamil-law-system` to install the PDF import dependency. No database import is needed.
 
 ## 2. Automated tests
 Go to `jumamil-law-system/tests/run.php`
-- [ ] You see **217 of 217 passed**. The last three rows ("Smoke (pages render)") open **every page** of the system as Office Staff and as the Attorney through your web server and fail if a page shows a PHP error. (Opening the page can take a few seconds longer now.)
+- [ ] You see **220 of 220 passed**. The last three rows ("Smoke (pages render)") open **every page** of the system as Office Staff and as the Attorney through your web server and fail if a page shows a PHP error. (Opening the page can take a few seconds longer now.)
 
 ## 3. What this module does
 - A **template** is the starting text of a document. It belongs to one **document type** (Affidavit, Deed of Sale…).
@@ -20,7 +20,7 @@ Go to `jumamil-law-system/tests/run.php`
 
 ## 4. Checklist
 Numbers to write down: TPL = ____ (your new template) VER = ____ (a version id, from the address bar of a version page) REQ = ____ (an open request for step E)
-Sample files for the import steps are in `C:\xampp\htdocs\jumamil-law-system\docs\sample-files\`: `sample-template-import.html`, `sample-template-import.txt`.
+Sample files for the HTML/TXT import steps are in `C:\xampp\htdocs\jumamil-law-system\docs\sample-files\`: `sample-template-import.html`, `sample-template-import.txt`.
 
 ### Part A — Look around (Managing Attorney · attorney.dev)
 Go to `jumamil-law-system/templates/`
@@ -43,7 +43,7 @@ Check in phpMyAdmin
 Go to `jumamil-law-system/templates/form.php`
 - [ ] C1. Name `Imported HTML test`, type **Affidavit**, leave the editor empty, under "Or import a file" choose `sample-template-import.html`, press **Create template**. Open the new template's **View exact copy**: the heading, bold/italic/underline and the bullet list are there. The **script and the click handler were removed** (no pop-up appeared, and the text "This script is removed" is not shown as a script).
 - [ ] C2. Do the same with `sample-template-import.txt` (name `Imported text test`): the text becomes paragraphs, and `<b>Tags</b>` shows as **plain text**, not bold.
-- [ ] C3. Try importing any `.docx` or `.pdf` file: refused ("Import an .html, .htm or .txt file"). Nothing is saved.
+- [ ] C3. Import a `.docx` file containing a heading and bold text: those basic formats and its paragraphs appear in the editor. Import a selectable-text `.pdf`: its text appears as paragraphs. Images and exact page layout are not kept. A scanned/image-only PDF is refused with a message that OCR is needed. Legacy `.doc` files are not supported.
 
 ### Part D — New versions (attorney.dev)
 Go to `jumamil-law-system/templates/new_version.php?id=TPL`
@@ -93,7 +93,7 @@ Go to `jumamil-law-system/templates/?tab=types`
 ## 6. Provisional rules (not decided by the owner or Attorney yet)
 Tell me if any should work differently.
 1. "Latest published template" means: the **newest version of an active template**. There is no separate publish step (question A18).
-2. Only **HTML and plain-text** content. A Word or PDF template cannot be created (question A18a). Imported files are **converted** to the editor's basic formatting; the original file is not kept.
+2. Imports support HTML, plain text, `.docx`, and selectable-text PDF. Word formatting is reduced to basic editor formatting; PDF is imported as text. Scanned PDFs, legacy `.doc`, images, exact page layout, and the original source file are not supported.
 3. A template name must be **unique within its document type**.
 4. The **document type cannot be changed** after a template is created.
 5. A new version must **differ** from the previous one; a retired template cannot get a new version until reactivated.

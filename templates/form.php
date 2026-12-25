@@ -30,7 +30,7 @@ $pageTitle = 'New template';
 $activeNav = 'templates';
 require __DIR__ . '/../includes/header.php';
 ?>
-<div class="page-header"><div><h1 class="page-title">New template</h1><p class="page-subtitle">Write the starting text, or import an .html or .txt file. This is saved as <strong>version 1</strong>.</p></div></div>
+<div class="page-header"><div><h1 class="page-title">New template</h1><p class="page-subtitle">Write the starting text, or import an .html, .txt, .docx or text-based .pdf file. This is saved as <strong>version 1</strong>.</p></div></div>
 <?php if ($error !== ''): ?><div class="alert alert--danger"><?= e($error) ?></div><?php endif; ?>
 <form id="editor-form" method="post" action="<?= e(url('templates/form.php')) ?>" enctype="multipart/form-data">
   <?= csrf_field() ?><input type="hidden" name="content" id="content-field" value="">
@@ -48,8 +48,8 @@ require __DIR__ . '/../includes/header.php';
   <div class="panel mb-3">
     <?= render_editor_toolbar() ?>
     <div class="p-3"><div id="editor" class="paper paper--edit" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Template text"><?= sanitize_html($values['content']) ?></div></div>
-    <div class="panel__foot"><label class="label label--small" for="import">Or import a file (.html, .htm or .txt)</label>
-      <input class="input" style="max-width:420px" type="file" id="import" name="import" accept=".html,.htm,.txt,text/html,text/plain"><div class="field__help">If you choose a file, its text is used instead of what is in the editor above. Only basic formatting is kept (see below).</div></div>
+    <div class="panel__foot"><label class="label label--small" for="import">Or import a file (.html, .htm, .txt, .docx or text-based .pdf)</label>
+      <input class="input" style="max-width:420px" type="file" id="import" name="import" accept=".html,.htm,.txt,.docx,.pdf,text/html,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"><div class="field__help">If you choose a file, its text is used instead of what is in the editor above. Basic Word formatting is kept; PDF imports text only. Images, layout and scanned PDFs are not imported.</div></div>
   </div>
   <div class="cluster"><button class="btn btn--primary" type="submit">Create template</button><a class="btn btn--secondary" href="<?= e(url('templates/')) ?>">Cancel</a>
     <small class="muted ms-auto" id="dirty-note">Formatting kept: bold, italic, underline, headings, lists, alignment, tables. Images, links, colours and fonts are removed.</small></div>
