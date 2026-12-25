@@ -46,8 +46,8 @@ require __DIR__ . '/../includes/header.php';
   <div class="panel mb-3">
     <?= render_editor_toolbar() ?>
     <div class="p-3"><div id="editor" class="paper paper--edit" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Template text"><?= sanitize_html($content) ?></div></div>
-    <div class="panel__foot"><label class="label label--small" for="import">Or import a file (.html, .htm or .txt)</label>
-      <input class="input" style="max-width:420px" type="file" id="import" name="import" accept=".html,.htm,.txt,text/html,text/plain"><div class="field__help">If you choose a file, its text is used instead of the editor.</div></div>
+    <div class="panel__foot"><label class="label label--small" for="import">Or import a file (.html, .htm, .txt, .docx or text-based .pdf)</label>
+      <input class="input" style="max-width:420px" type="file" id="import" name="import" accept=".html,.htm,.txt,.docx,.pdf,text/html,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf"><div class="field__help">If you choose a file, its text is used instead of the editor. Basic Word formatting is kept; PDF imports text only. Images, layout and scanned PDFs are not imported.</div></div>
   </div>
   <div class="panel p-3 mb-3 max-w-form"><label class="label" for="change_note">What changed? (optional)</label><input class="input" id="change_note" name="change_note" value="<?= e($note) ?>" maxlength="<?= TEMPLATE_NOTE_MAX ?>" placeholder="e.g. Added a clause about witnesses"></div>
   <div class="cluster"><button class="btn btn--primary" type="submit">Save as version <?= (int)$t['latest_version'] + 1 ?></button><a class="btn btn--secondary" href="<?= e(url('templates/view.php?id=' . $id)) ?>">Cancel</a>

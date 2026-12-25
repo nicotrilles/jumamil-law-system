@@ -1,6 +1,6 @@
 # Jumamil Law System
 
-PHP 8.3 + MySQL/MariaDB (XAMPP). Plain PHP files, PDO, and our own component-based CSS. No Composer and no CSS framework.
+PHP 8.3 + MySQL/MariaDB (XAMPP). Plain PHP files, PDO, Composer for PDF text extraction, and our own component-based CSS. No CSS framework.
 Finished so far: sign-in and roles, Clients, Requests, Documents (drafts), Submit and review (versions), Print, sign and register, Scans and archive, Templates. Next: Module 9 (accounts and audit history).
 
 ## 1. Install or upgrade
@@ -9,8 +9,9 @@ Finished so far: sign-in and roles, Clients, Requests, Documents (drafts), Submi
 1. In `C:\xampp\htdocs\`, rename your current `jumamil-law-system` folder to `jumamil-law-system-old`.
 2. Extract the new ZIP so you have a fresh `C:\xampp\htdocs\jumamil-law-system`.
 3. Only if you had edited the database lines in `config/config.php`, copy your version over the new `config/config.php`.
-4. Your database is untouched; no import is needed.
-5. Open <http://localhost/jumamil-law-system/> and sign in. When everything works you can delete the `-old` folder.
+4. Open PowerShell in `C:\xampp\htdocs\jumamil-law-system` and run `composer install --no-dev` to install the PDF import dependency.
+5. Your database is untouched; no import is needed.
+6. Open <http://localhost/jumamil-law-system/> and sign in. When everything works you can delete the `-old` folder.
 
 ## Roles
 Office Staff process the work; the Managing Attorney views everything and makes the decisions (review, confirm signing, verify archive details). See `docs/ROLES.md`. All the rules are in `includes/permissions.php`.

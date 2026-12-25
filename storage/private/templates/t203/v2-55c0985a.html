@@ -1,0 +1,152 @@
+<p>IT PROF 4 -Software Engineering<br>
+Session 1: Software Engineering Fundamentals<br>
+(Week 2-3)<br>
+Designed for 4-Hour Class | Comprehensive Discussion + Activities</p>
+<p>Learning Objectives (CO1)<br>
+1. Define software and explain its unique characteristics vs hardware<br>
+2. Classify software into Application, System, and Malware with examples<br>
+3. Define Software Engineering and explain why it is necessary<br>
+4. Describe the 4 key SE activities: Design, Construction, Testing, Maintenance</p>
+<p>What is Software? -Deep Dive (1/3)<br>
+Software is NOT just code. It includes programs, data structures, documentation, and user <br>
+manuals.<br>
+Key Characteristics Differentiating Software from Hardware:<br>
+1. Software is LOGICAL, not physical -cannot wear out like hardware<br>
+When a car tire wears out, you replace it. Software does not physically degrade.</p>
+<p>What is Software? -Deep Dive (2/3)<br>
+&gt;&gt; BUT: Software can become obsolete or rot when environments change.<br>
+2. Software is CUSTOM-BUILT -even packaged software requires customization<br>
+No two software projects are exactly alike<br>
+3. Software is DEVELOPED through intellectual effort, not manufactured</p>
+<p>What is Software? -Deep Dive (3/3)<br>
+Manufacturing cost is near-zero (copying); development cost is the real investment<br>
+4. Software FAILURE MODES are unique -design flaws, not manufacturing defects<br>
+&gt;&gt; A single line of code can crash an entire system<br>
+Ask: Can you think of a time a software bug caused a major problem? Examples: Ariane 5, Therac-25, Boeing 737 Max <br>
+MCAS</p>
+<p>Types of Software -Application Software (1/2)<br>
+APPLICATION SOFTWARE -End-user focused, performs specific tasks<br>
+Word Processors (MS Word, Google Docs) -document creation<br>
+Spreadsheets (Excel, Google Sheets) -data analysis and calculations<br>
+Web Browsers (Chrome, Firefox, Edge) -accessing internet content<br>
+Media Players -playing audio and video files</p>
+<p>Types of Software -Application Software (2/2)<br>
+Computer Games -entertainment software<br>
+Email Clients -Outlook, Thunderbird, Gmail<br>
+Enterprise Software -ERP, CRM, Accounting systems<br>
+Characteristics: User-facing, task-specific, requires system software to run</p>
+<p>Types of Software -System Software &amp; Malware (1/3)<br>
+SYSTEM SOFTWARE -Manages hardware, provides platform for apps<br>
+Operating Systems: Windows, macOS, Linux, iOS, Android<br>
+&gt;&gt; Without OS, application software cannot communicate with hardware<br>
+Device Drivers -Allow OS to talk to printers, GPUs, network cards<br>
+Utilities -Disk cleanup, antivirus, backup software, file compression</p>
+<p>Types of Software -System Software &amp; Malware (2/3)<br>
+Compilers &amp; Interpreters -Translate code to machine language<br>
+MALICIOUS SOFTWARE / MALWARE -Designed to harm or infiltrate<br>
+Virus -Self-replicating, attaches to clean files (ILOVEYOU, Melissa)<br>
+Worm -Self-replicating, spreads via networks (Morris Worm, Stuxnet)</p>
+<p>Types of Software -System Software &amp; Malware (3/3)<br>
+Trojan Horse -Disguised as legitimate software (Emotet)<br>
+Ransomware -Encrypts files, demands payment (WannaCry, NotPetya)<br>
+Spyware -Secretly monitors user activity (Pegasus spyware)<br>
+Analogy: Application = Restaurant meal, System = Kitchen + utilities, Malware = Food poisoning</p>
+<p>ACTIVITY: Software Classification Challenge<br>
+Duration: 25 mins | Group Size: 4-5 members<br>
+Objective: Practice classifying real-world software and understanding category boundaries<br>
+Step 1: Each group receives 20 software/app names on cards<br>
+Step 2: Sort into: Application Software | System Software | Malware<br>
+Step 3: For Malware: further classify as Virus/Worm/Trojan/Ransomware/Spyware<br>
+Step 4: Explain your reasoning for the 3 most difficult classifications<br>
+Step 5: Present findings to class -5 minutes per group<br>
+Step 6: Winning group: Most accurate classifications in least time</p>
+<p>Software Engineering Defined -The Engineering Analogy (1/3)<br>
+FORMAL DEFINITION (IEEE): The application of a systematic, disciplined,<br>
+quantifiable approach to the development, operation, and maintenance of software.<br>
+Why Engineering? Compare Civil Engineering vs Software:<br>
+Civil Engineering builds bridges with: blueprints, materials testing, safety codes<br>
+Software Engineering builds systems with: req specs, design docs, code reviews, tests</p>
+<p>Software Engineering Defined -The Engineering Analogy (2/3)<br>
+What happens when you DON'T use SE practices?<br>
+-No requirements = building the wrong product<br>
+-No design = spaghetti code, impossible to maintain<br>
+-No testing = bugs reach production, users suffer<br>
+-No documentation = new team members cannot understand the system</p>
+<p>Software Engineering Defined -The Engineering Analogy (3/3)<br>
+The Software Crisis (1968 NATO Conference) -origin of SE<br>
+Projects were over-budget, behind schedule, unreliable, unmaintainable<br>
+Ask: Have you worked on a project where no planning was done? What happened?</p>
+<p>Why SE Matters -Cost Perspective (1/2)<br>
+THE 60-70% RULE: 60-70% of total software cost goes to maintenance.<br>
+Cost to fix bugs at different stages (Boehm Cost Escalation Curve):<br>
+Requirements: $100 -&gt; Design: $1,000 -&gt; Coding: $10,000<br>
+-&gt; Testing: $100,000 -&gt; Production: $1,000,000+<br>
+&gt;&gt; Earlier you find a bug, the cheaper it is to fix</p>
+<p>Why SE Matters -Cost Perspective (2/2)<br>
+Real-world failures from poor SE practices:<br>
+Denver Airport Baggage System (1994): $560M over budget, abandoned<br>
+Healthcare.gov launch (2013): $2B total, crashed day 1 -no load testing<br>
+Knight Capital (2012): Faulty deployment caused $440M loss in 45 minutes<br>
+The earlier you find a bug, the cheaper it is to fix. Requirements review is critical.</p>
+<p>Software Design -The Blueprint Phase (1/2)<br>
+WHAT IS SOFTWARE DESIGN? Translating requirements into construction plan.<br>
+House analogy: You do not start nailing boards without a blueprint.<br>
+Blueprint shows: room layout, electrical wiring, plumbing, structural support<br>
+Software design shows: architecture, components, interfaces, data flow</p>
+<p>Software Design -The Blueprint Phase (2/2)<br>
+THREE LEVELS OF DESIGN:<br>
+1. Architectural Design: High-level structure, modules, connections<br>
+2. Detailed Design: Components internally, algorithms, data structures<br>
+3. Interface Design: How users interact with the system (UI/UX)<br>
+Design outputs: UML diagrams (class, sequence, activity), ER diagrams, wireframes<br>
+Analogy: Design = architects blueprint. Skipping design = building without measurements.</p>
+<p>Software Construction &amp; Testing (1/3)<br>
+SOFTWARE CONSTRUCTION -The actual writing of code<br>
+Activities: Coding, code review, unit testing, debugging, integration<br>
+Best Practices:<br>
+-Coding standards (naming, indentation, comments)<br>
+-Version control (Git) for every change</p>
+<p>Software Construction &amp; Testing (2/3)<br>
+-Keep functions small (Single Responsibility Principle)<br>
+-Refactor continuously<br>
+SOFTWARE TESTING -Verification &amp; Validation<br>
+VERIFICATION: Are we building the product RIGHT?</p>
+<p>Software Construction &amp; Testing (3/3)<br>
+-Does code meet specification?<br>
+VALIDATION: Are we building the RIGHT product?<br>
+-Does it meet user needs?<br>
+Testing Pyramid: Unit Tests (base) -&gt; Integration -&gt; System (top)<br>
+Analogy: Verification = Did I follow the recipe? Validation = Did I make a good cake?</p>
+<p>Software Maintenance -The Longest Phase (1/2)<br>
+MAINTENANCE is the MOST EXPENSIVE phase -60-70% of lifecycle cost.<br>
+FOUR TYPES:<br>
+1. CORRECTIVE: Fixing bugs (app crashes on large transactions)<br>
+2. ADAPTIVE: New environment (upgrading from Win 10 to Win 11)<br>
+3. PERFECTIVE: New features (adding dark mode) -50-60% of all maintenance!</p>
+<p>Software Maintenance -The Longest Phase (2/2)<br>
+4. PREVENTIVE: Prevent future problems (refactoring, updating libraries)<br>
+Why so much maintenance?<br>
+-Users always want more features<br>
+-Technology constantly evolves<br>
+-Bugs are inevitable in complex systems<br>
+Reality: Most developers spend MORE time maintaining existing code than writing new code.</p>
+<p>ACTIVITY: SE Activity Ecosystem Role-Play<br>
+Duration: 30 mins | Group Size: 4-5 members<br>
+Objective: Experience how all SE activities connect in a real project workflow<br>
+Step 1: Scenario: Your team is building a Food Delivery App (like GrabFood)<br>
+Step 2: Team roles: 1 PM, 1 Designer, 2 Developers, 1 Tester, 1 Maintenance Lead<br>
+Step 3: Round 1 (8 mins): Design phase -Create component diagram on paper<br>
+Step 4: Round 2 (8 mins): Construction phase -Write pseudo-code for place order<br>
+Step 5: Round 3 (8 mins): Testing phase -Write 3 test cases for the feature<br>
+Step 6: Round 4 (8 mins): Maintenance phase -New delivery fee policy needs <br>
+implementation<br>
+Step 7: Each role explains their contribution to the class</p>
+<p>Session 1: Key Takeaways<br>
+Software is more than just code -includes documentation, data, design<br>
+Three types: Application, System, and Malware<br>
+Software Engineering = systematic approach to software development<br>
+Four core activities: Design, Construct, Test, Maintain<br>
+60-70% of costs are in maintenance -design well to reduce future costs<br>
+The earlier you find defects, the cheaper they are to fix</p>
+<p>END OF SESSION<br>
+Open Discussion | Q&amp;A | Assessment</p>

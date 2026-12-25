@@ -11,7 +11,8 @@ const TEMPLATES_PER_PAGE = 10;
 const TEMPLATE_NAME_MAX = 150;
 const TEMPLATE_CATEGORY_MAX = 100;
 const TEMPLATE_NOTE_MAX = 1000;
-const TEMPLATE_IMPORT_MAX_BYTES = 1048576;       // 1 MB for an imported .html or .txt file
+const TEMPLATE_IMPORT_MAX_BYTES = 1048576;       // 1 MB per imported source file
+const TEMPLATE_IMPORT_MAX_EXTRACTED_BYTES = 5242880;
 const DOCTYPE_NAME_MAX = 100;
 
 // ---------------------------------------------------------------- reading
@@ -85,16 +86,145 @@ function template_import_content(string $raw, string $filename): string
     return sanitize_html(preg_match('/\.txt$/i', $filename) ? text_to_html($raw) : $raw);
 }
 
-/** Read an uploaded file field (.html, .htm, .txt) and return its cleaned text. Throws RuleViolation with a friendly message. */
+function template_import_extension(string $filename): string
+{
+    $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+    if (!in_array($extension, ['html', 'htm', 'txt', 'docx', 'pdf'], true)) {
+        throw new RuleViolation('Import an .html, .htm, .txt, .docx or text-based .pdf file.');
+    }
+    return $extension;
+}
+
+function template_docx_content(string $path): string
+{
+    try {
+        $archive = new PharData($path);
+        if (!isset($archive['[Content_Types].xml'], $archive['word/document.xml'])) {
+            throw new RuleViolation('The Word file is not a valid .docx document.');
+        }
+        $documentPart = $archive['word/document.xml'];
+        if ($documentPart->getSize() > TEMPLATE_IMPORT_MAX_EXTRACTED_BYTES) {
+            throw new RuleViolation('The Word document contains too much text to import.');
+        }
+        $xml = $documentPart->getContent();
+    } catch (PharException | UnexpectedValueException $ex) {
+        throw new RuleViolation('The Word file could not be read. Make sure it is a valid .docx document.');
+    }
+
+    $document = new DOMDocument();
+    $previous = libxml_use_internal_errors(true);
+    $loaded = $document->loadXML($xml, LIBXML_NONET | LIBXML_COMPACT);
+    libxml_clear_errors();
+    libxml_use_internal_errors($previous);
+    if (!$loaded) { throw new RuleViolation('The Word document content could not be read.'); }
+
+    $xpath = new DOMXPath($document);
+    $xpath->registerNamespace('w', 'http://schemas.openxmlformats.org/wordprocessingml/2006/main');
+    $body = $xpath->query('/w:document/w:body')->item(0);
+    if (!$body) { throw new RuleViolation('The Word document has no readable body text.'); }
+    $html = sanitize_html(template_docx_render_blocks($body, $xpath));
+    if (document_text_is_empty($html)) { throw new RuleViolation('The Word document has no readable text to import.'); }
+    return $html;
+}
+
+function template_docx_render_blocks(DOMNode $parent, DOMXPath $xpath): string
+{
+    $html = '';
+    foreach ($parent->childNodes as $child) {
+        if (!($child instanceof DOMElement) || $child->namespaceURI !== 'http://schemas.openxmlformats.org/wordprocessingml/2006/main') { continue; }
+        if ($child->localName === 'p') {
+            $html .= template_docx_render_paragraph($child, $xpath);
+        } elseif ($child->localName === 'tbl') {
+            $html .= template_docx_render_table($child, $xpath);
+        } elseif (in_array($child->localName, ['sdt', 'sdtContent', 'customXml', 'ins'], true)) {
+            $html .= template_docx_render_blocks($child, $xpath);
+        }
+    }
+    return $html;
+}
+
+function template_docx_render_paragraph(DOMElement $paragraph, DOMXPath $xpath): string
+{
+    $styleNode = $xpath->query('./w:pPr/w:pStyle/@w:val', $paragraph)->item(0);
+    $style = $styleNode ? strtolower((string)$styleNode->nodeValue) : '';
+    $tag = preg_match('/^heading([1-4])$/', $style, $match) ? 'h' . $match[1] : ($style === 'title' ? 'h1' : 'p');
+    $inner = template_docx_render_inline($paragraph, $xpath);
+    if ($xpath->query('./w:pPr/w:numPr', $paragraph)->length > 0) { return '<ul><li>' . $inner . '</li></ul>'; }
+    $alignment = $xpath->query('./w:pPr/w:jc/@w:val', $paragraph)->item(0);
+    $alignments = ['left' => 'left', 'center' => 'center', 'right' => 'right', 'both' => 'justify'];
+    $styleAttribute = $alignment && isset($alignments[$alignment->nodeValue]) ? ' style="text-align: ' . $alignments[$alignment->nodeValue] . ';"' : '';
+    return '<' . $tag . $styleAttribute . '>' . $inner . '</' . $tag . '>';
+}
+
+function template_docx_render_table(DOMElement $table, DOMXPath $xpath): string
+{
+    $html = '<table><tbody>';
+    foreach ($xpath->query('./w:tr', $table) as $row) {
+        $html .= '<tr>';
+        foreach ($xpath->query('./w:tc', $row) as $cell) {
+            $html .= '<td>' . template_docx_render_blocks($cell, $xpath) . '</td>';
+        }
+        $html .= '</tr>';
+    }
+    return $html . '</tbody></table>';
+}
+
+function template_docx_render_inline(DOMNode $parent, DOMXPath $xpath): string
+{
+    $html = '';
+    foreach ($parent->childNodes as $child) {
+        if (!($child instanceof DOMElement) || $child->namespaceURI !== 'http://schemas.openxmlformats.org/wordprocessingml/2006/main') { continue; }
+        if ($child->localName === 'r') {
+            $text = '';
+            foreach ($child->childNodes as $part) {
+                if (!($part instanceof DOMElement) || $part->namespaceURI !== 'http://schemas.openxmlformats.org/wordprocessingml/2006/main') { continue; }
+                if ($part->localName === 't') { $text .= htmlspecialchars($part->textContent, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+                elseif ($part->localName === 'tab') { $text .= ' '; }
+                elseif (in_array($part->localName, ['br', 'cr'], true)) { $text .= '<br>'; }
+            }
+            if ($xpath->query('./w:rPr/w:b[not(@w:val="0")]', $child)->length > 0) { $text = '<strong>' . $text . '</strong>'; }
+            if ($xpath->query('./w:rPr/w:i[not(@w:val="0")]', $child)->length > 0) { $text = '<em>' . $text . '</em>'; }
+            if ($xpath->query('./w:rPr/w:u[not(@w:val="none")]', $child)->length > 0) { $text = '<u>' . $text . '</u>'; }
+            $html .= $text;
+        } elseif ($child->localName === 'hyperlink' || $child->localName === 'smartTag') {
+            $html .= template_docx_render_inline($child, $xpath);
+        }
+    }
+    return $html;
+}
+
+function template_pdf_content(string $raw): string
+{
+    $autoload = __DIR__ . '/../vendor/autoload.php';
+    if (!is_file($autoload)) { throw new RuleViolation('PDF import is unavailable until the application dependencies are installed.'); }
+    require_once $autoload;
+    try {
+        $document = (new \Smalot\PdfParser\Parser())->parseContent($raw);
+        $text = $document->getText();
+    } catch (Exception $ex) {
+        throw new RuleViolation('The PDF could not be read. Make sure it is a valid PDF with selectable text.');
+    }
+    if (strlen($text) > TEMPLATE_IMPORT_MAX_EXTRACTED_BYTES) { throw new RuleViolation('The PDF contains too much text to import.'); }
+    $html = template_import_content($text, 'imported.txt');
+    if (document_text_is_empty($html)) { throw new RuleViolation('No selectable text was found. Scanned or image-only PDFs need OCR and cannot be imported.'); }
+    return $html;
+}
+
+/** Read an uploaded file field and return cleaned template text. Throws RuleViolation with a friendly message. */
 function template_read_import(array $file): string
 {
     $err = $file['error'] ?? UPLOAD_ERR_NO_FILE;
     if ($err !== UPLOAD_ERR_OK) { throw new RuleViolation($err === UPLOAD_ERR_INI_SIZE ? 'The file is larger than the server allows.' : 'The file could not be uploaded. Try again.'); }
     $name = clean_upload_name((string)$file['name']);
-    if (!preg_match('/\.(html?|txt)$/i', $name)) { throw new RuleViolation('Import an .html, .htm or .txt file.'); }
+    $extension = template_import_extension($name);
     if (!is_uploaded_file($file['tmp_name'])) { throw new RuleViolation('The upload failed. Try again.'); }
-    if (filesize($file['tmp_name']) > TEMPLATE_IMPORT_MAX_BYTES) { throw new RuleViolation('The file is too large (maximum 1 MB).'); }
-    return template_import_content((string)file_get_contents($file['tmp_name']), $name);
+    $size = filesize($file['tmp_name']);
+    if ($size === false) { throw new RuleViolation('The uploaded file could not be read.'); }
+    if ($size > TEMPLATE_IMPORT_MAX_BYTES) { throw new RuleViolation('The file is too large (maximum 1 MB).'); }
+    if ($extension === 'docx') { return template_docx_content($file['tmp_name']); }
+    $raw = file_get_contents($file['tmp_name']);
+    if ($raw === false) { throw new RuleViolation('The uploaded file could not be read.'); }
+    return $extension === 'pdf' ? template_pdf_content($raw) : template_import_content($raw, $name);
 }
 
 /** Save one new version: a new read-only file plus its database row. Returns the version id. Never changes an earlier version. */
