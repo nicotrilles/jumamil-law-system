@@ -33,7 +33,7 @@ foreach (nav_items_for($user['role_name']) as $navEntry) { $sections[$navEntry['
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
+  <aside class="sidebar" id="app-sidebar">
     <a class="sidebar__brand" href="<?= e(url('dashboard/')) ?>" aria-label="<?= e(APP_NAME) ?> home">
       <span class="brand-mark">JL</span>
       <span class="sidebar__brand-text"><strong>Jumamil Law</strong><small>Notarial &amp; legal services</small></span>
@@ -62,9 +62,19 @@ foreach (nav_items_for($user['role_name']) as $navEntry) { $sections[$navEntry['
         <button type="submit" class="icon-button" title="Sign out" aria-label="Sign out"><?= icon('logout') ?></button>
       </form>
     </div>
+    <button type="button" class="sidebar-backdrop" data-sidebar-close aria-label="Close navigation" tabindex="-1" ></button>
   </aside>
   <div class="main">
     <header class="topbar">
+      <button
+          type="button"
+          class="mobile-menu-toggle"
+          data-sidebar-toggle
+          aria-label="Open navigation"
+          aria-controls="app-sidebar"
+          aria-expanded="false" >
+        <span aria-hidden="true">&#9776;</span>
+      </button>
       <div class="topbar__trail"><?= e(APP_NAME) ?><span>/</span><strong><?= e($pageTitle ?? '') ?></strong></div>
       <div class="topbar__actions">
         <span class="role-pill"><?= e($user['role_name']) ?></span>
