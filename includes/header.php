@@ -62,8 +62,14 @@ foreach (nav_items_for($user['role_name']) as $navEntry) { $sections[$navEntry['
         <button type="submit" class="icon-button" title="Sign out" aria-label="Sign out"><?= icon('logout') ?></button>
       </form>
     </div>
-    <button type="button" class="sidebar-backdrop" data-sidebar-close aria-label="Close navigation" tabindex="-1" ></button>
   </aside>
+    <button
+      type="button"
+      class="sidebar-backdrop"
+      data-sidebar-close
+      aria-label="Close navigation"
+      tabindex="-1"
+  ></button>
   <div class="main">
     <header class="topbar">
       <button

@@ -18,16 +18,17 @@
 }
 
 .mobile-menu-toggle {
-    display: none;
+    display: inline-flex;
+    position: fixed;
+    top: 10px;
+    left: 12px;
+    z-index: 999;
     align-items: center;
     justify-content: center;
-
     width: 40px;
     height: 40px;
-
     border: 1px solid var(--line);
     border-radius: 6px;
-
     background: var(--surface);
     color: var(--ink);
     font-size: 20px;
@@ -49,9 +50,17 @@
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+        padding-left: 64px;
+
     }
 
     .topbar__actions {
         margin-left: auto;
+    }
+}
+
+@media (min-width: 992px) {
+    .mobile-menu-toggle {
+        display: none !important;
     }
 }
