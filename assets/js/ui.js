@@ -23,6 +23,23 @@
   }
 
   document.addEventListener('click', function (ev) {
+    const sidebarButton = ev.target.closest('[data-sidebar-toggle]');
+    if (sidebarButton) {
+        ev.preventDefault();
+
+        if (sidebar.classList.contains('is-open')) {
+            closeSidebar();
+        } else {
+            openSidebar();
+        }
+
+        return;
+    }
+
+    if (ev.target.closest('[data-sidebar-close]')) {
+        closeSidebar();
+        return;
+    }
     const opener = ev.target.closest('[data-modal-open]');
     if (opener) { ev.preventDefault(); openModal(opener.dataset.modalOpen); return; }
     const closer = ev.target.closest('[data-modal-close]');
@@ -33,6 +50,10 @@
   });
 
   document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && sidebar?.classList.contains('is-open')) {
+      closeSidebar();
+      return;
+    }
     const open = document.querySelector('.modal.is-open');
     if (!open) { return; }
     if (ev.key === 'Escape') { closeModal(open); return; }
@@ -45,3 +66,29 @@
     }
   });
 })();
+
+const sidebar = document.getElementById('app-sidebar');
+const sidebarBackdrop = document.querySelector('.sidebar-backdrop');
+const sidebarToggle = document.querySelector('[data-sidebar-toggle]');
+
+function openSidebar() {
+    if (!sidebar || !sidebarBackdrop || !sidebarToggle) return;
+
+    sidebar.classList.add('is-open');
+    sidebarBackdrop.classList.add('is-visible');
+    document.body.classList.add('sidebar-open');
+
+    sidebarToggle.setAttribute('aria-expanded', 'true');
+    sidebarToggle.setAttribute('aria-label', 'Close navigation');
+}
+
+function closeSidebar() {
+    if (!sidebar || !sidebarBackdrop || !sidebarToggle) return;
+
+    sidebar.classList.remove('is-open');
+    sidebarBackdrop.classList.remove('is-visible');
+    document.body.classList.remove('sidebar-open');
+
+    sidebarToggle.setAttribute('aria-expanded', 'false');
+    sidebarToggle.setAttribute('aria-label', 'Open navigation');
+}
