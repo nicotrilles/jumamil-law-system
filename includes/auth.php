@@ -28,7 +28,7 @@ function start_session(): void
 
 /**
  * Check a username and password against the users table.
- * Returns ['ok' => true, 'user' => [...]] or ['ok' => false, 'reason' => 'invalid' | 'inactive'].
+ * Returns an authenticated user or a failure reason; failures include an internal account ID only for audit correlation.
  * It only reads the database. Writing the session is done by login_user().
  */
 function authenticate(PDO $pdo, string $username, string $password): array
@@ -44,10 +44,10 @@ function authenticate(PDO $pdo, string $username, string $password): array
 
     $passwordOk = password_verify($password, $row['password_hash'] ?? DUMMY_PASSWORD_HASH);
     if (!$row || !$passwordOk) {
-        return ['ok' => false, 'reason' => 'invalid'];          // same message for unknown user and wrong password
+        return ['ok' => false, 'reason' => 'invalid', 'attempted_user_id' => $row ? (int)$row['user_id'] : null]; // same message for unknown user and wrong password
     }
     if ($row['account_status'] !== 'active') {
-        return ['ok' => false, 'reason' => 'inactive'];         // only revealed AFTER the password was correct
+        return ['ok' => false, 'reason' => 'inactive', 'attempted_user_id' => (int)$row['user_id']]; // only revealed AFTER the password was correct
     }
     unset($row['password_hash']);
     return ['ok' => true, 'user' => $row];

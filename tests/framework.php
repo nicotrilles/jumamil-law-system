@@ -16,6 +16,11 @@ function expect_same(mixed $expected, mixed $actual, string $msg = ''): void
         throw new RuntimeException(($msg !== '' ? $msg . ': ' : '') . 'expected ' . var_export($expected, true) . ' but got ' . var_export($actual, true));
     }
 }
+function violation(callable $fn): string
+{
+    try { $fn(); } catch (RuleViolation $e) { return $e->getMessage(); }
+    return '';
+}
 /** Runs every registered test and returns a list of results. */
 function run_tests(): array
 {

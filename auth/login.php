@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../accounts/functions.php';
 start_session();
 if (current_user()) { redirect('dashboard/'); }
 
@@ -7,19 +8,32 @@ $error = '';
 $username = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_csrf();
-    $username = trim((string)($_POST['username'] ?? ''));
-    $password = (string)($_POST['password'] ?? '');
+    $usernameInput = $_POST['username'] ?? '';
+    $passwordInput = $_POST['password'] ?? '';
+    $username = is_string($usernameInput) ? trim($usernameInput) : '';
+    $password = is_string($passwordInput) ? $passwordInput : '';
     $wait = login_wait_seconds($_SESSION);
     if ($wait > 0) {
+        auth_event_record(db(), 'auth.login_throttled', $username);
         $error = "Too many failed attempts. Please wait $wait seconds and try again.";
     } elseif ($username === '' || $password === '') {
+        auth_event_record(db(), 'auth.login_failed', $username);
         $error = 'Enter your username and password.';
     } else {
         $result = authenticate(db(), $username, $password);
         if ($result['ok']) {
+            $userId = (int)$result['user']['user_id'];
+            auth_event_record(db(), 'auth.login_success', $username, $userId, $userId);
             login_user($result['user']);
             redirect($result['user']['must_change_password'] ? 'auth/change_password.php' : 'dashboard/');
         }
+        auth_event_record(
+            db(),
+            $result['reason'] === 'inactive' ? 'auth.login_inactive' : 'auth.login_failed',
+            $username,
+            null,
+            $result['attempted_user_id'] === null ? null : (int)$result['attempted_user_id']
+        );
         login_register_failure($_SESSION);
         $error = $result['reason'] === 'inactive'
             ? 'This account is inactive. Please contact the Managing Attorney.'
@@ -62,6 +76,7 @@ $notices = take_flashes();
         </div>
         <button class="btn btn--primary full-width py-2" type="submit">Sign in</button>
       </form>
+      <p class="muted small mt-3 mb-0">Attorney setup or recovery requires a one-time token from the deployment owner. <a href="<?= e(url('auth/attorney_setup.php')) ?>">Enter token</a></p>
     </div>
   </section>
 </div>

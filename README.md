@@ -1,7 +1,7 @@
 # Jumamil Law System
 
-PHP 8.3 + MySQL/MariaDB (XAMPP). Plain PHP files, PDO, Composer for PDF text extraction, and our own component-based CSS. No CSS framework.
-Finished so far: sign-in and roles, Clients, Requests, Documents (drafts), Submit and review (versions), Print, sign and register, Scans and archive, Templates. Next: Module 9 (accounts and audit history).
+PHP 8.2+ + MySQL/MariaDB (XAMPP). Plain PHP files, PDO, Composer for PDF text extraction and audit PDF export, and our own component-based CSS. No CSS framework.
+Finished so far: sign-in and roles, Clients, Requests, Documents (drafts), Submit and review (versions), Print, sign and register, Scans and archive, Templates, Accounts and audit history.
 
 ## 1. Install or upgrade
 
@@ -9,8 +9,8 @@ Finished so far: sign-in and roles, Clients, Requests, Documents (drafts), Submi
 1. In `C:\xampp\htdocs\`, rename your current `jumamil-law-system` folder to `jumamil-law-system-old`.
 2. Extract the new ZIP so you have a fresh `C:\xampp\htdocs\jumamil-law-system`.
 3. Only if you had edited the database lines in `config/config.php`, copy your version over the new `config/config.php`.
-4. Open PowerShell in `C:\xampp\htdocs\jumamil-law-system` and run `composer install --no-dev` to install the PDF import dependency.
-5. Your database is untouched; no import is needed.
+4. Open PowerShell in `C:\xampp\htdocs\jumamil-law-system` and run `composer install --no-dev` to install the PDF import and report dependencies.
+5. Back up the database, then apply `database/module9.sql` once to the existing `jumamil_law_restart` database (phpMyAdmin → Import). It adds the Module 9 audit/token tables and seeds role permissions; it does not replace application data.
 6. Open <http://localhost/jumamil-law-system/> and sign in. When everything works you can delete the `-old` folder.
 
 ## Roles
@@ -27,7 +27,10 @@ jumamil-law-system/
 │   ├─ header.php  footer.php        the page layout
 │   ├─ components.php                pagination, field errors, "not found" page
 │   └─ icons.php                     the icon set: <?= icon('pencil') ?>
-├─ auth/                   login.php  logout.php  change_password.php
+├─ auth/                   login.php  logout.php  change_password.php  attorney_setup.php
+├─ accounts/               account management, role grants, setup and recovery functions
+├─ audit/                  filtered audit timeline and PDF export
+├─ bin/                    deployment-owner CLI commands
 ├─ dashboard/              index.php  functions.php
 ├─ clients/                index.php (list)  form.php (add/edit)  view.php  api.php (picker search)
 │                          functions.php (ALL client database functions)  picker.php (client search box)
@@ -89,12 +92,24 @@ To add a new component: create `components/mything.css` and add one `@import` li
 ## 5. Run the tests and click-through checks
 New to testing? Read `docs/HOW_TO_TEST.md` first: it explains the checklists, your REQ/DOC numbers, who to sign in as, a map of every page address, and how to check the database in phpMyAdmin.
 
-Open <http://localhost/jumamil-law-system/tests/run.php>. Expected: **217 of 217 passed**. When you open this page in the browser it also opens every page of the system as staff and as the Attorney (the "Smoke" tests) and fails if any page shows a PHP error. (Anything the tests create is rolled back.)
+Open <http://localhost/jumamil-law-system/tests/run.php>. The unit and integration test groups should pass. When opened in a browser, the page also renders every module page as staff and as the Attorney (the "Smoke" tests) and fails if a page shows a PHP error. Database test fixtures roll back; the browser smoke checks append sign-in events to the audit history. Run tests only with development data, not production. Start MySQL and apply Module 9's database update first.
 
 ## 6. Sample accounts (development only)
 Password for all: `DevPass#2026`. `attorney.dev` (Managing Attorney), `staff1.dev` and `staff2.dev` (Office Staff), `former.dev` (inactive).
 
-## 7. What changed in this update
+## 7. Module 9 deployment setup
+
+If there is no active Managing Attorney, the deployment owner issues the first setup token from the project directory:
+
+```powershell
+php bin\issue-attorney-token.php initial
+```
+
+The command displays the one-time token once. Enter it at `auth/attorney_setup.php`; the Attorney chooses their own password. For a locked-out sole active Attorney, use `php bin\issue-attorney-token.php recovery`. Tokens expire in 30 minutes and are stored only as hashes. See [the Module 9 guide](docs/module-guides/MODULE9.md) for accounts, recovery, audit, and testing procedures.
+
+## 8. What changed in this update
+- Module 9 adds Attorney-managed accounts, fixed role-permission editing, Attorney setup/recovery tokens, and transactional Attorney handover.
+- Sign-in outcomes and application actions appear in the Attorney-only, append-only audit timeline; filtered audit reports export to PDF.
 - Files regrouped into module folders (section 2). No behaviour changed.
 - Bootstrap (CSS, JavaScript and icons) removed. The interface now uses our own component CSS, our own pop-up script and our own icons. The design was kept.
 - Small fixes found along the way: links are now your teal instead of default blue; a stale footnote on the dashboard was removed; the phone layout no longer scrolls sideways.

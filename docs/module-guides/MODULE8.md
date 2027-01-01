@@ -101,5 +101,5 @@ Tell me if any should work differently.
 7. Document types only control their name and whether they are active for new templates and documents.
 8. Request types are not editable yet (Module 9).
 
-## 7. Next: Module 9 — Accounts and audit history (Managing Attorney)
-Create and deactivate Office Staff accounts, reset passwords, and read the audit history (the log of important actions).
+## 7. Module 9 — Accounts and audit history
+See [`MODULE9.md`](MODULE9.md) for account administration, Attorney setup/recovery, audit filters, PDF export, and the end-to-end checklist.

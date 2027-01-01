@@ -7,7 +7,7 @@ const DEV_PASSWORD = 'DevPass#2026';   // sample accounts only
 test(INTEG, 'database connects, uses UTF-8 and UTC', function () {
     $pdo = db();
     expect_same('+00:00', (string)$pdo->query('SELECT @@session.time_zone')->fetchColumn());
-    expect_same(29, (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()")->fetchColumn(), 'table count');
+    expect_same(31, (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()")->fetchColumn(), 'table count including Module 9 tables');
 });
 test(INTEG, 'roles exist: Office Staff and Managing Attorney', function () {
     $names = db()->query('SELECT role_name FROM roles ORDER BY role_id')->fetchAll(PDO::FETCH_COLUMN);

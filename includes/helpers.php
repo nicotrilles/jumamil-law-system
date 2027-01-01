@@ -78,7 +78,8 @@ function csrf_valid(?string $submitted): bool
 /** Call at the top of any page that processes a POST form. */
 function require_csrf(): void
 {
-    if (!csrf_valid($_POST['csrf'] ?? null)) {
+    $submitted = $_POST['csrf'] ?? null;
+    if (!is_string($submitted) || !csrf_valid($submitted)) {
         http_response_code(419);
         echo '<!doctype html><meta charset="utf-8"><title>Session expired</title>'
            . '<body style="font-family:Segoe UI,Arial,sans-serif;max-width:560px;margin:60px auto">'

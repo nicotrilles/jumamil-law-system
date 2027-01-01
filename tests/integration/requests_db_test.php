@@ -22,11 +22,6 @@ function new_doc(PDO $pdo, int $requestId, string $status = 'draft', int $requir
         ->execute([$requestId, $typeId, $required, $title, $status, TEST_USER]);
     return (int)$pdo->lastInsertId();
 }
-function violation(callable $fn): string
-{
-    try { $fn(); } catch (RuleViolation $e) { return $e->getMessage(); }
-    return '';
-}
 function ids(array $result): array { return array_map('intval', array_column($result['rows'], 'request_id')); }
 
 test(RI, 'the active list shows only open requests', function () {

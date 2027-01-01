@@ -56,7 +56,8 @@ test(SM, 'Office Staff: every working page renders without errors', function () 
         'documents/edit.php?id=1' => 200, 'documents/version.php?id=1' => 200, 'documents/print.php?id=4' => 200, 'documents/signing.php?id=4' => 200, 'documents/registration.php?id=4' => 200,
         'archive/' => 200, 'archive/?tab=records' => 200, 'archive/?tab=ready' => 200, 'archive/upload.php' => 200, 'archive/link.php' => 200, 'archive/scan.php?id=1' => 200, 'archive/view.php?id=1' => 200,
         'archive/metadata.php?id=1' => 200, 'archive/replace.php?id=1' => 200, 'archive/file.php?id=1' => 200, 'auth/change_password.php' => 200,
-        'templates/' => 403, 'templates/form.php' => 403, 'documents/review.php?id=2' => 403];
+        'accounts/' => 403, 'accounts/view.php?id=1' => 403, 'accounts/permissions.php' => 403, 'accounts/handover.php' => 403,
+        'audit/' => 403, 'audit/export.php' => 403, 'templates/' => 403, 'templates/form.php' => 403, 'documents/review.php?id=2' => 403];
     expect_same([], smoke_check($base, $jar, $pages));
 });
 test(SM, 'Managing Attorney: every viewing, deciding and template page renders without errors; processing pages are refused', function () {
@@ -68,6 +69,8 @@ test(SM, 'Managing Attorney: every viewing, deciding and template page renders w
         'archive/' => 200, 'archive/?tab=records' => 200, 'archive/scan.php?id=1' => 200, 'archive/view.php?id=1' => 200, 'archive/file.php?id=1' => 200,
         'templates/' => 200, 'templates/?tab=types' => 200, 'templates/?status=all' => 200, 'templates/form.php' => 200, 'templates/view.php?id=1' => 200, 'templates/version.php?id=1' => 200,
         'templates/new_version.php?id=1' => 200, 'templates/edit.php?id=1' => 200, 'templates/type_form.php' => 200, 'templates/type_form.php?id=1' => 200,
+        'accounts/' => 200, 'accounts/view.php?id=1' => 200, 'accounts/permissions.php' => 200, 'accounts/handover.php' => 200,
+        'audit/' => 200, 'audit/export.php' => 200,
         'clients/form.php' => 403, 'requests/form.php' => 403, 'documents/form.php?request_id=2' => 403, 'documents/edit.php?id=1' => 403, 'archive/upload.php' => 403, 'archive/link.php' => 403];
     expect_same([], smoke_check($base, $jar, $pages));
 });

@@ -20,7 +20,10 @@ There are two accounts types. **Office Staff** process the work. The **Managing 
 | Dashboard | work to do: drafts, revisions, ready to print, ready to archive | decisions to make: reviews, signing confirmations; recent activity |
 | **Templates**: list, view versions, create, add a version, retire/reactivate, rename | ❌ (the menu item is hidden; the pages show "Access denied") | ✅ |
 | **Document types**: add, rename, switch on/off | ❌ | ✅ |
-| Audit history, Accounts (coming later) | ❌ | ✅ |
+| Accounts: create/edit Office Staff profiles, deactivate/reactivate, reset passwords | ❌ | ✅ |
+| Attorney succession: in-app handover; out-of-app recovery token is issued by the deployment owner | ❌ | ✅ handover |
+| Audit history: read/filter/export PDF | ❌ | ✅ |
+| Editable role permissions | ❌ | ✅ (protected decisions remain fixed) |
 
 Staff still **use** templates: when they add a document they choose from the active templates, and the document starts from the newest version.
 

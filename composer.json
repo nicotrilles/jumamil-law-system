@@ -1,6 +1,7 @@
 {
     "require": {
         "php": "^8.2",
-        "smalot/pdfparser": "^2.15"
+        "smalot/pdfparser": "^2.15",
+        "dompdf/dompdf": "^3.1"
     }
 }
